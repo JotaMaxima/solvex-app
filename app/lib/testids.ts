@@ -54,8 +54,17 @@ export const TID = {
   splitRuleError: "split-rule-error",
   splitRuleSubmit: "split-rule-submit",
 
+  // App shell
+  modeBadge: "adapter-mode",
+  fillDemoData: "fill-demo-data",
+
   // SolarExchange
+  payeeVaultCreate: "payee-vault-create-button",
+  quoteRail: "quote-origin-rail",
+  quoteAmount: "quote-amount",
   agreementCreate: "agreement-create-button",
+  agreementAccept: "agreement-accept-button",
+  agentRegisterRoute: "agent-register-route-button",
   routeOption: (id: string) => `route-option-${id}`,
   routeSelect: (id: string) => `route-select-${id}`,
   agreementStatus: "agreement-status",
