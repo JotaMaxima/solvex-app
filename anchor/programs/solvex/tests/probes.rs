@@ -52,6 +52,27 @@ fn probe_recurring_carried_credit_double_counted_locks_vault() {
     assert!(r2.is_ok(), "stuck: cannot release (short) and cannot cancel (pool 'complete')");
 }
 
+/// P2: recurring vault cancelled in period 2: carried saldo_favor tokens are never refundable.
+#[test]
+fn probe_recurring_cancel_strands_carried_funds() {
+    let mut g = group(3, &[100, 100, 100]);
+    recurring(&mut g);
+    pay(&mut g, 0, 100); pay(&mut g, 1, 130); pay(&mut g, 2, 100);
+    set_clock(&mut g.env, T0 + 1001);
+    let ix = liberar_ix(&g.env, g.boveda, g.dest);
+    send(&mut g.env, ix, &[]).unwrap();
+    let b = read_boveda(&g.env, &g.boveda);
+    set_clock(&mut g.env, b.vencimiento + 3 * 86_400 + 1);
+    let ix = cancelar_ix(g.boveda, &g.m[0].0.pubkey());
+    send(&mut g.env, ix, &[&g.m[0].0]).unwrap();
+    for i in 0..3 {
+        let w = g.m[i].0.pubkey();
+        let ix = reembolsar_ix(&g.env, g.boveda, w);
+        send(&mut g.env, ix, &[]).unwrap();
+    }
+    assert_eq!(token_balance(&g.env, &g.vault_ata), 0, "B's 30 USDC credit stranded in cancelled vault");
+}
+
 /// P3: D3 accounting invariant with several debtors/creditors (expected to PASS).
 #[test]
 fn probe_d3_invariant_multi() {

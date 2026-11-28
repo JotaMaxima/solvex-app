@@ -3,7 +3,7 @@ use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
 use crate::{constants::*, errors::SolvexError, state::*, utils::transfer_from_vault};
 
-/// Anyone, on a cancelled vault: returns to one member exactly what they contributed.
+/// Anyone, on a cancelled vault: returns to one member what they contributed plus any carried credit (D7).
 /// One member per instruction. The SolarExchange refund is `reembolsar_acuerdo`.
 #[derive(Accounts)]
 pub struct Reembolsar<'info> {
@@ -49,7 +49,16 @@ pub fn handler(ctx: Context<Reembolsar>) -> Result<()> {
         .ok_or(SolvexError::NotAMember)?;
     let member = &boveda.miembros[idx];
     require!(!member.reintegrado, SolvexError::AlreadyRefunded);
-    let monto = member.aportado;
+    // D7: this period's contribution plus the credit carried from earlier periods, minus the
+    // member's own debt, and never more than the vault still holds. A defaulter's debt is
+    // not backed by tokens and the program cannot force payment (DOC03 S21), so the credit
+    // others extended to them can only be paid while tokens remain.
+    let entitled = member
+        .aportado
+        .checked_add(member.saldo_favor)
+        .ok_or(SolvexError::MathOverflow)?
+        .saturating_sub(member.deuda);
+    let monto = entitled.min(boveda.total_aportado);
 
     if monto > 0 {
         transfer_from_vault(
@@ -69,6 +78,8 @@ pub fn handler(ctx: Context<Reembolsar>) -> Result<()> {
         .ok_or(SolvexError::MathOverflow)?;
     let member = &mut boveda.miembros[idx];
     member.aportado = 0;
+    member.saldo_favor = 0;
+    member.deuda = 0;
     member.reintegrado = true;
     Ok(())
 }
