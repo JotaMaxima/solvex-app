@@ -1,7 +1,12 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use crate::{constants::*, errors::SolvexError, state::*};
+use crate::{
+    constants::*,
+    errors::SolvexError,
+    state::*,
+    utils::{close_escrow, transfer_from_escrow},
+};
 
 /// Only the payee (`acuerdo.cobrador`), before `acuerdo.plazo`.
 /// The ONLY instruction that moves escrow funds: sends them to the destination registered by
@@ -59,6 +64,34 @@ pub struct ConfirmarEntrega<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(_ctx: Context<ConfirmarEntrega>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<ConfirmarEntrega>) -> Result<()> {
+    let acuerdo = &ctx.accounts.acuerdo;
+    require_keys_eq!(ctx.accounts.cobrador.key(), acuerdo.cobrador, SolvexError::Unauthorized);
+    require!(acuerdo.estado == EstadoAcuerdo::RutaRegistrada, SolvexError::RouteNotRegistered);
+    require!(Clock::get()?.unix_timestamp <= acuerdo.plazo, SolvexError::DeadlineExpired);
+    require!(
+        acuerdo.destino == Some(ctx.accounts.destino.key()),
+        SolvexError::DestinationMismatch
+    );
+    // Splitting through the payee's `ReglaReparto` needs `remaining_accounts` and a lifetime
+    // change in lib.rs (outside this writer's surface): pending, see odd/tasks/onchain.md.
+    require!(ctx.accounts.regla.is_none(), SolvexError::NotImplemented);
+
+    let monto = ctx.accounts.escrow_ata.amount;
+    if monto > 0 {
+        transfer_from_escrow(
+            acuerdo,
+            &ctx.accounts.escrow_ata,
+            &ctx.accounts.destino_ata,
+            &ctx.accounts.mint,
+            &ctx.accounts.token_program,
+            monto,
+        )?;
+    }
+    close_escrow(
+        acuerdo,
+        &ctx.accounts.escrow_ata,
+        &ctx.accounts.pagador.to_account_info(),
+        &ctx.accounts.token_program,
+    )
 }

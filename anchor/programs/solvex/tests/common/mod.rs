@@ -507,3 +507,184 @@ pub fn retirar_ix(env: &Env, boveda: Pubkey, creador: Pubkey, creador_ata: Pubke
         instruction::Retirar { monto },
     )
 }
+
+pub fn write_politica(env: &mut Env, address: Pubkey, politica: &Politica) {
+    set_program_account(env, address, politica);
+}
+
+pub fn read_acuerdo(env: &Env, address: &Pubkey) -> Acuerdo {
+    let acc = env.svm.get_account(address).expect("acuerdo missing");
+    Acuerdo::try_deserialize(&mut acc.data.as_slice()).unwrap()
+}
+
+pub fn lamports(env: &Env, address: &Pubkey) -> u64 {
+    env.svm.get_account(address).map(|a| a.lamports).unwrap_or(0)
+}
+
+pub fn crear_acuerdo_ix(
+    env: &Env,
+    pagador: Pubkey,
+    cobrador: Pubkey,
+    boveda: Pubkey,
+    politica: Pubkey,
+    pagador_ata: Pubkey,
+    args: solvex::CrearAcuerdoArgs,
+) -> Instruction {
+    let acuerdo = acuerdo_pda(&pagador, args.id).0;
+    ix(
+        accounts::CrearAcuerdo {
+            pagador,
+            cobrador,
+            boveda,
+            politica,
+            acuerdo,
+            mint: env.mint,
+            pagador_ata,
+            escrow_ata: ata(&acuerdo, &env.mint),
+            token_program: TOKEN_PROGRAM,
+            associated_token_program: ATA_PROGRAM,
+            system_program: SYSTEM_PROGRAM,
+        },
+        instruction::CrearAcuerdo { args },
+    )
+}
+
+pub fn aceptar_acuerdo_ix(cobrador: Pubkey, acuerdo: Pubkey) -> Instruction {
+    ix(accounts::AceptarAcuerdo { cobrador, acuerdo }, instruction::AceptarAcuerdo {})
+}
+
+pub fn ejecutar_ruta_ix(agente: Pubkey, politica: Pubkey, acuerdo: Pubkey, ruta_id: &str, destino: Pubkey) -> Instruction {
+    ix(
+        accounts::EjecutarRuta { agente, politica, acuerdo },
+        instruction::EjecutarRuta { ruta_id: ruta_id.to_string(), destino },
+    )
+}
+
+pub fn confirmar_entrega_ix(
+    env: &Env,
+    cobrador: Pubkey,
+    pagador: Pubkey,
+    acuerdo: Pubkey,
+    destino: Pubkey,
+    regla: Option<Pubkey>,
+) -> Instruction {
+    ix(
+        accounts::ConfirmarEntrega {
+            cobrador,
+            pagador,
+            acuerdo,
+            mint: env.mint,
+            escrow_ata: ata(&acuerdo, &env.mint),
+            destino,
+            destino_ata: ata(&destino, &env.mint),
+            regla,
+            token_program: TOKEN_PROGRAM,
+        },
+        instruction::ConfirmarEntrega {},
+    )
+}
+
+pub fn reembolsar_acuerdo_ix(env: &Env, pagador: Pubkey, acuerdo: Pubkey) -> Instruction {
+    ix(
+        accounts::ReembolsarAcuerdo {
+            ejecutor: env.user.pubkey(),
+            pagador,
+            acuerdo,
+            mint: env.mint,
+            escrow_ata: ata(&acuerdo, &env.mint),
+            pagador_ata: ata(&pagador, &env.mint),
+            token_program: TOKEN_PROGRAM,
+        },
+        instruction::ReembolsarAcuerdo {},
+    )
+}
+
+/// SolarExchange scenario: payee vault + policy (agent, allow-list), funded payer.
+pub struct Exchange {
+    pub env: Env,
+    pub payer: Keypair,
+    pub payer_ata: Pubkey,
+    pub payee: Keypair,
+    pub agent: Keypair,
+    pub boveda: Pubkey,
+    pub politica: Pubkey,
+    /// A provider deposit address that is in the allow-list besides the payee.
+    pub provider: Pubkey,
+    pub acuerdo: Pubkey,
+}
+
+pub const ACUERDO_ID: u64 = 7;
+pub const AGREEMENT_AMOUNT: u64 = 300 * USDC;
+pub const PLAZO: i64 = T0 + 10_000;
+
+pub fn exchange() -> Exchange {
+    let mut env = setup();
+    let payer = funded_keypair(&mut env);
+    let payer_ata = set_ata(&mut env, payer.pubkey(), 1_000 * USDC);
+    let payee = funded_keypair(&mut env);
+    let agent = funded_keypair(&mut env);
+    let provider = Pubkey::new_unique();
+    let boveda = set_boveda(&mut env, payee.pubkey(), payee.pubkey());
+    let mut b = read_boveda(&env, &boveda);
+    b.tipo = TipoBoveda::SolarExchange;
+    write_boveda(&mut env, boveda, &b);
+    let politica = set_politica(&mut env, boveda, agent.pubkey());
+    let mut p = read_politica(&env, &politica);
+    p.destinos_permitidos = vec![payee.pubkey(), provider];
+    p.monto_maximo = 500 * USDC;
+    write_politica(&mut env, politica, &p);
+    let acuerdo = acuerdo_pda(&payer.pubkey(), ACUERDO_ID).0;
+    Exchange { env, payer, payer_ata, payee, agent, boveda, politica, provider, acuerdo }
+}
+
+pub fn acuerdo_args() -> solvex::CrearAcuerdoArgs {
+    solvex::CrearAcuerdoArgs {
+        id: ACUERDO_ID,
+        monto: AGREEMENT_AMOUNT,
+        moneda_origen: "EUR".to_string(),
+        moneda_destino: "ARS".to_string(),
+        plazo: PLAZO,
+    }
+}
+
+impl Exchange {
+    pub fn crear(&mut self, args: solvex::CrearAcuerdoArgs) -> Result<(), FailedTransactionMetadata> {
+        let ix = crear_acuerdo_ix(
+            &self.env,
+            self.payer.pubkey(),
+            self.payee.pubkey(),
+            self.boveda,
+            self.politica,
+            self.payer_ata,
+            args,
+        );
+        send(&mut self.env, ix, &[&self.payer])
+    }
+
+    pub fn aceptar(&mut self) -> Result<(), FailedTransactionMetadata> {
+        let ix = aceptar_acuerdo_ix(self.payee.pubkey(), self.acuerdo);
+        send(&mut self.env, ix, &[&self.payee])
+    }
+
+    pub fn ruta(&mut self, ruta_id: &str, destino: Pubkey) -> Result<(), FailedTransactionMetadata> {
+        let ix = ejecutar_ruta_ix(self.agent.pubkey(), self.politica, self.acuerdo, ruta_id, destino);
+        send(&mut self.env, ix, &[&self.agent])
+    }
+
+    pub fn confirmar(&mut self, destino: Pubkey) -> Result<(), FailedTransactionMetadata> {
+        let ix = confirmar_entrega_ix(&self.env, self.payee.pubkey(), self.payer.pubkey(), self.acuerdo, destino, None);
+        send(&mut self.env, ix, &[&self.payee])
+    }
+
+    pub fn reembolsar(&mut self) -> Result<(), FailedTransactionMetadata> {
+        let ix = reembolsar_acuerdo_ix(&self.env, self.payer.pubkey(), self.acuerdo);
+        send(&mut self.env, ix, &[])
+    }
+
+    /// created -> accepted -> route registered (to `destino`).
+    pub fn until_route(&mut self, destino: Pubkey) {
+        self.crear(acuerdo_args()).unwrap();
+        self.aceptar().unwrap();
+        self.ruta("sepa-eurc-usdc", destino).unwrap();
+    }
+}

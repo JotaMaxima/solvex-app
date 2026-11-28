@@ -16,6 +16,14 @@ pub struct AceptarAcuerdo<'info> {
     pub acuerdo: Box<Account<'info, Acuerdo>>,
 }
 
-pub fn handler(_ctx: Context<AceptarAcuerdo>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<AceptarAcuerdo>) -> Result<()> {
+    let acuerdo = &mut ctx.accounts.acuerdo;
+    require_keys_eq!(ctx.accounts.cobrador.key(), acuerdo.cobrador, SolvexError::Unauthorized);
+    match acuerdo.estado {
+        EstadoAcuerdo::Creado => {}
+        EstadoAcuerdo::Aceptado => return err!(SolvexError::AgreementAlreadyAccepted),
+        EstadoAcuerdo::RutaRegistrada => return err!(SolvexError::InvalidAgreementState),
+    }
+    acuerdo.estado = EstadoAcuerdo::Aceptado;
+    Ok(())
 }

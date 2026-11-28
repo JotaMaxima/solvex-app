@@ -1,7 +1,12 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use crate::{constants::*, errors::SolvexError, state::*};
+use crate::{
+    constants::*,
+    errors::SolvexError,
+    state::*,
+    utils::{close_escrow, transfer_from_escrow},
+};
 
 /// Anyone, after `acuerdo.plazo` without `confirmar_entrega`: the whole escrow goes back
 /// to the payer. Closes the escrow ATA (CPI in the handler) and `Acuerdo`.
@@ -44,6 +49,25 @@ pub struct ReembolsarAcuerdo<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(_ctx: Context<ReembolsarAcuerdo>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<ReembolsarAcuerdo>) -> Result<()> {
+    let acuerdo = &ctx.accounts.acuerdo;
+    require!(Clock::get()?.unix_timestamp > acuerdo.plazo, SolvexError::DeadlineNotReached);
+
+    let monto = ctx.accounts.escrow_ata.amount;
+    if monto > 0 {
+        transfer_from_escrow(
+            acuerdo,
+            &ctx.accounts.escrow_ata,
+            &ctx.accounts.pagador_ata,
+            &ctx.accounts.mint,
+            &ctx.accounts.token_program,
+            monto,
+        )?;
+    }
+    close_escrow(
+        acuerdo,
+        &ctx.accounts.escrow_ata,
+        &ctx.accounts.pagador.to_account_info(),
+        &ctx.accounts.token_program,
+    )
 }
