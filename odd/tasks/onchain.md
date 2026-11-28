@@ -40,11 +40,43 @@ Copied verbatim from DOC03-1 (Propuesta) and DOC07-1 (Alcance y Demo).
 - S30 (DOC03 §3.2). "Las keypairs nunca se suben al repositorio."
 - S31 (DOC03 §3.2, renta). "Los tamaños exactos se miden en un test de LiteSVM y se actualizan en el README."
 
+- S32 (L2, Prompt A). "RED: reemplazá el smoke test por tests reales (camino feliz + cada require! que debe fallar). Mostrame que fallan." / "GREEN: implementá lo mínimo para que pasen." / "REFACTOR con los tests en verde." / "Un commit por instrucción con test + código juntos. No escribas código sin su test previo."
+- S33 (L2). "a. crear_boveda" / "b. aportar (aportado, cuotas_cubiertas, deuda, saldo_favor)" / "c. liberar (permissionless, idempotente, exige cuotas_cubiertas == n_miembros; adelantar el reloj en LiteSVM)" / "d. reintegrar_excedente" / "e. cancelar (después de vencimiento + dias_gracia) y reembolsar"
+- S34 (L2). "f. proponer_destinatario / aprobar_destinatario (unanimidad)" / "g. ReglaReparto + repartir_cobro (suma 100, destinos en remaining_accounts validados, máximo 4)" / "h. retirar (SolarVault, instantáneo, solo el dueño)"
+- S35 (L2). "i. crear_acuerdo / aceptar_acuerdo / ejecutar_ruta (solo registra; destino en Politica; monto máximo) / confirmar_entrega (única que mueve fondos; firma acuerdo.cobrador; reparte en la misma transacción) / reembolsar por plazo" / "j. cerrar_boveda y cerrar_regla"
+- S36 (L2, seguridad). "u64 y checked_add / checked_sub / checked_mul con error propio." / "Signer y owner validados en cada cuenta; seeds + bump + has_one." / "Test negativo por cada ataque: no miembro aporta, destinatario desviado sin unanimidad, agente envía fuera de Politica, liberar dos veces, liberar antes de tiempo, reembolso después de confirmar." / "Keypairs fuera del repo."
+- S37 (L2, renta). "un test que mida el tamaño real de cada cuenta con minimum_balance; actualizá la tabla de renta del README."
+- S38 (L2, contrato). "Si necesitás cambiar el contrato (una cuenta o un argumento): PR chico separado a main que regenere app/generated/, avisá en el PR qué cambió y guardalo en Engram con tema solvex/contract/vN."
+- S39 (L2, deploy). "Cuando las instrucciones a–e estén en verde: deploy a devnet, publicá el program id en el README y en Engram (solvex/contract/program-id) para que B y C integren. Al final: deploy final, IDL publicado, verificación con solana-verify, y explicame cada instrucción en 3 líneas para defenderla ante el jurado."
+
+## Design decisions (period accounting, no contract change)
+
+- D1. `due(m) = cuota + deuda - saldo_favor` (saturating at 0). `excess(m) = aportado - due` when positive, `shortfall(m) = due - aportado` when positive. Same formulas as the app (`app/lib/domain/vault.ts`).
+- D2. `cuotas_cubiertas` / `n_miembros` are not stored (CONTRACT v1 has no such fields). They are derived: the pool covers all `n` quotas when `total_aportado >= sum(due)`, i.e. shortfalls are covered by others' excess. `liberar` requires that, plus `now >= vencimiento` (SolarSplit). SolarVault: `now >= vencimiento || total_aportado >= monto_meta`. SolarExchange vaults cannot be released (`InvalidVaultType`).
+- D3. `liberar` transfers `monto_meta` to `destinatario` (SolarVault: the whole balance to the owner) and closes the period. For each member, in member order: shortfall becomes the new `deuda`; excess first covers remaining shortfalls (that covered part becomes the member's new `saldo_favor`); the rest is the member's leftover. Old `deuda`/`saldo_favor` are consumed (they were inside `due`).
+- D4. One-shot groups (`periodo == 0`) end `Liberada`; each member's leftover is stored in `aportado` (what the vault still holds for them) and returned by `reintegrar_excedente`. Recurring groups (`periodo > 0`) use `SaldoFavor`: leftover is added to `saldo_favor`, tokens stay as `total_aportado` of the next period, `aportado` resets to 0, `vencimiento += periodo`, `estado` stays `Activa` (a second call in the same period fails `ReleaseConditionsNotMet`). `crear_boveda` rejects `Reintegrar` with `periodo > 0` and `SaldoFavor` with `periodo == 0` (`InvalidPeriod`). One-shot `liberar` is idempotent through `estado` (`AlreadyReleased`).
+- D5. Split destinations in `ReglaReparto` / `repartir_cobro` are `Boveda` addresses; `remaining_accounts` carry, per destination, the `Boveda` and its ATA. Shares are floored and the remainder goes to the last destination (same as `app/lib/domain/split.ts`). A share sent to a SolarSplit/SolarVault vault is credited to the rule owner's `aportado` when the owner is a member.
+- D6. Program id `EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W` needs A's keypair (not on this machine). Deploy is blocked until it is provided or a new id is approved (that would be a contract change: S38).
+
 ## Tasks
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
+| T1 | S33 a, S36 | delegated (context backstop) | pending | crear_boveda |
+| T2 | S33 b, S36 | delegated | pending | aportar |
+| T3 | S33 c, S36 | delegated | pending | liberar |
+| T4 | S33 d | delegated | pending | reintegrar_excedente |
+| T5 | S33 e, S36 | delegated | pending | cancelar + reembolsar |
+| T6 | S39 | inline | blocked (D6) | devnet deploy + program id |
+| T7 | S34 f, S36 | delegated | pending | proponer/aprobar_destinatario |
+| T8 | S34 g | delegated | pending | crear_regla, repartir_cobro |
+| T9 | S34 h | delegated | pending | retirar |
+| T10 | S35 i, S36 | delegated | pending | acuerdo flow |
+| T11 | S35 j | delegated | pending | cerrar_boveda, cerrar_regla |
+| T12 | S37, S4 | delegated | pending | rent test + README |
+| T13 | S2, S39 | inline | blocked (D6) | final deploy, IDL, solana-verify |
 
 ## Log
 
 - L1: Document created by the contract scaffold (`odd/tasks/contract.md`). Next step: plan tasks per instruction, replace each smoke test in `tests/contract_smoke.rs` with behavior tests as bodies land.
+- L2 (2026-11-28): Prompt A from the user, to be done "teniendo en cuenta las partes ya completadas del prompt anterior" (Prompt B on feat/app, PRs #4/#5). Key strings quoted as S32–S39. Decisions D1–D6 recorded above; D2 and D4 resolve conflicts with the prompt's `cuotas_cubiertas == n_miembros` wording and DOC03's "others cover the debtor" rule. Route: writers delegated sequentially (one surface, context backstop), parent reviews each diff and commits stay one per instruction.
