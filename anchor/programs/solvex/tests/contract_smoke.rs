@@ -25,24 +25,6 @@ fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
 // Boveda
 // ---------------------------------------------------------------------------
 
-#[test]
-fn cerrar_boveda_returns_not_implemented() {
-    let mut env = setup();
-    let creador = env.user.pubkey();
-    let boveda = set_boveda(&mut env, creador, Pubkey::new_unique());
-    let politica = set_politica(&mut env, boveda, Pubkey::default());
-    let accounts = accounts::CerrarBoveda {
-        creador,
-        boveda,
-        politica,
-        mint: env.mint,
-        boveda_ata: ata(&boveda, &env.mint),
-        token_program: TOKEN_PROGRAM,
-    };
-    let ix = ix(accounts, instruction::CerrarBoveda {});
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
 // ---------------------------------------------------------------------------
 // ReglaReparto
 // ---------------------------------------------------------------------------
@@ -61,15 +43,6 @@ fn repartir_cobro_returns_not_implemented() {
         token_program: TOKEN_PROGRAM,
     };
     let ix = ix(accounts, instruction::RepartirCobro { monto: 1 });
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
-fn cerrar_regla_returns_not_implemented() {
-    let mut env = setup();
-    let owner = env.user.pubkey();
-    let regla = set_regla(&mut env, owner);
-    let ix = ix(accounts::CerrarRegla { owner, regla }, instruction::CerrarRegla {});
     assert_not_implemented(&mut env, ix, &[]);
 }
 

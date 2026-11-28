@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
+use anchor_spl::token_interface::{close_account, CloseAccount, Mint, TokenAccount, TokenInterface};
 
 use crate::{constants::*, errors::SolvexError, state::*};
 
@@ -42,6 +42,27 @@ pub struct CerrarBoveda<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(_ctx: Context<CerrarBoveda>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<CerrarBoveda>) -> Result<()> {
+    let boveda = &ctx.accounts.boveda;
+    require_keys_eq!(ctx.accounts.creador.key(), boveda.creador, SolvexError::Unauthorized);
+    require!(ctx.accounts.boveda_ata.amount == 0, SolvexError::VaultNotEmpty);
+    // An empty ATA is not enough: no member may still have a claim on the books.
+    require!(
+        boveda.total_aportado == 0 && boveda.miembros.iter().all(|m| m.aportado == 0),
+        SolvexError::VaultNotEmpty
+    );
+
+    let id = boveda.id.to_le_bytes();
+    let bump = [boveda.bump];
+    let seeds: &[&[u8]] = &[BOVEDA_SEED, boveda.creador.as_ref(), &id, &bump];
+    close_account(CpiContext::new_with_signer(
+        ctx.accounts.token_program.key(),
+        CloseAccount {
+            account: ctx.accounts.boveda_ata.to_account_info(),
+            destination: ctx.accounts.creador.to_account_info(),
+            authority: ctx.accounts.boveda.to_account_info(),
+        },
+        &[seeds],
+    ))
+    // `Politica` and `Boveda` are closed to the creator by their `close` constraints.
 }

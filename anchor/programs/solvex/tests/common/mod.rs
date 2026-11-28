@@ -688,3 +688,21 @@ impl Exchange {
         self.ruta("sepa-eurc-usdc", destino).unwrap();
     }
 }
+
+pub fn cerrar_boveda_ix(env: &Env, creador: Pubkey, boveda: Pubkey, politica: Pubkey) -> Instruction {
+    ix(
+        accounts::CerrarBoveda {
+            creador,
+            boveda,
+            politica,
+            mint: env.mint,
+            boveda_ata: ata(&boveda, &env.mint),
+            token_program: TOKEN_PROGRAM,
+        },
+        instruction::CerrarBoveda {},
+    )
+}
+
+pub fn cerrar_regla_ix(owner: Pubkey, regla: Pubkey) -> Instruction {
+    ix(accounts::CerrarRegla { owner, regla }, instruction::CerrarRegla {})
+}
