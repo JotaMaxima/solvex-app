@@ -44,15 +44,44 @@ Copied verbatim from DOC03-1 (Propuesta) and DOC07-1 (Alcance y Demo).
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | S24 | inline | done | RED: 4 files fail "Cannot find module" → GREEN 37/37 in `app/lib/domain/` |
-| T2 | S31 | inline | blocked | Testing Library + jsdom need root `package.json`/`vitest.config.ts` (outside `app/`); waiting on owner decision |
-| T3 | S25, S26, S29 | inline | pending | Screens on mock adapter, Motion, explorer links, testids |
-| T4 | S30 | inline | pending | Landing with Lenis + GSAP |
-| T5 | S27 | inline | pending | Waits on program id (Engram `solvex/contract/program-id`) |
-| T6 | S28 | — | pending | Vercel deploy from `main` (human: account/project) |
+| T1 | S24 | inline | done | RED "Cannot find module" → GREEN; `7ff3a2c` |
+| T2 | S31 | inline | done (PR pending push) | Branch `chore/app-testing-library` `c9bee74`: Testing Library + jsdom 26 + `vitest.config.ts` (`*.test.{ts,tsx}`, setup file). Merged into feat/app `9396d15`. Push failed: no GitHub credentials on this machine |
+| T3 | S25, S26, S29, S30 | inline | done (mock) | `b813e92` config/tx links/policy guard, `a5cec33` components, `3ea243b` mock split on confirm, `9c70c57` Helius + provider, `62211e0` screens; demo flow integration test green |
+| T4 | S30 | delegated (writer, parallel unit: disjoint surface `app/page.tsx`, `app/components/landing/**`) | done | `5b5530f`, copy fix `1590432`; RED "Failed to resolve import ./smooth-scroll" → GREEN 10/10 |
+| T5 | S27 | inline | pending | Waits on program id (Engram `solvex/contract/program-id`); then `NEXT_PUBLIC_SOLVEX_ADAPTER=kit` |
+| T6 | S28 | — | pending | Vercel project + env vars (human). Build compiles all routes but Next 16.4.3 stops the build on a security advisory: bump to 16.4.6 needs a root `package.json` change |
+
+## Environment
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SOLVEX_ADAPTER` | `mock` | `mock` (in-memory, demo personas) or `kit` (real program via `@solana/kit` + Codama) |
+| `NEXT_PUBLIC_HELIUS_RPC_URL` | public devnet | Helius devnet RPC (required for `kit`); WebSocket is derived (`https` → `wss`) |
+| `NEXT_PUBLIC_USDC_MINT` | — | Devnet USDC mint (required for `kit`) |
+| `NEXT_PUBLIC_SOLVEX_AGENT` | — | Agent address that signs `ejecutar_ruta` (kit mode, SolarExchange) |
+
+## Test ids (E2E contract for owner C)
+
+Source of truth: `app/lib/testids.ts` (`TID`). Renaming one breaks `e2e/`. In mock mode every role is a demo persona (`app/lib/solvex/personas.ts`); pick the signer with `acting-as-select` (options are persona addresses).
+
+| Demo step | Route | Test ids |
+| --- | --- | --- |
+| Every action | any | `tx-signature` (`data-action` = instruction name, `data-signature`), `tx-explorer-link` (devnet explorer; absent for mock signatures), `tx-error` (`data-error-code`) |
+| Adapter | any app screen | `adapter-mode` (`data-mode` = `mock` or `kit`) |
+| 1. Create group (`crear_boveda`) | `/split` | `fill-demo-data` (mock), `create-group-form`, `create-group-name`, `create-group-recipient`, `create-group-due-minutes`, `create-group-grace-days`, `create-group-surplus-mode`, `create-group-member-wallet-{i}`, `create-group-member-quota-{i}`, `create-group-add-member`, `create-group-submit`, `group-link-{address}` |
+| 3. Contribute (`aportar`) | `/split/{address}` | `acting-as-select`, `contribute-form`, `contribute-amount`, `contribute-submit` |
+| Pool status | `/split/{address}` | `pool-status` (`data-phase`), `pool-collected`, `pool-target`, `pool-phase`, `member-row-{wallet}`, `member-pending-{wallet}`, `member-surplus-{wallet}` |
+| 4. Release (`liberar`) + surplus (`reintegrar_excedente`) | `/split/{address}` | `release-button` (backup to the cron), `refund-surplus-button-{wallet}` |
+| Goals + split rule | `/vault` | `goal-form`, `goal-name`, `goal-target`, `goal-due-date`, `goal-submit`, `goal-card-{address}`, `split-rule-form`, `split-rule-share-{i}`, `split-rule-total`, `split-rule-error`, `split-rule-submit` |
+| 2. SolarExchange setup | `/exchange` | `payee-vault-create-button`, `quote-origin-rail`, `quote-amount`, `route-option-{id}` (`aria-current`), `route-select-{id}`, `agreement-create-button`, `agreement-accept-button`, `agent-register-route-button`, `agreement-status` |
+| 2. Confirm delivery (`confirmar_entrega`) | `/exchange` | `confirm-delivery-button` |
+| 5. Divert attempt | `/exchange` | `divert-attempt-button`, `divert-result` (`data-status` = `rejected` or `accepted`) |
 
 ## Log
 
 - L1: Document created by the contract scaffold (`odd/tasks/contract.md`). Next step: plan screens per module against the mock adapter.
 - L2 (2026-11-28): Prompt B from the user (Persona B). Verbatim in Engram session prompt; key requirements quoted as S24–S31.
 - L3 (2026-11-28): T1 done. Pure domain logic in `app/lib/domain/` (money, vault, split, routes). Assumptions (program not implemented yet): due = `cuota + deuda - saldo_favor` (≥0); surplus = `aportado - due`; split floors each share and gives the remainder to the last destination; route fee rounds up. Skills `frontend-design-guidelines`, `number-formatting` and `brand-design` are not installed anywhere (registry, ~/.claude, ~/.agents); no `brand.md`. Next: decide how to add Testing Library (root files), then T3.
+- L4 (2026-11-28): User approved "Yes, separate chore PR" for root test tooling. jest-dom pinned to ^7.0.1 (v8 needs vitest 5); jsdom pinned to ^26 (v31 needs Node ≥22.22, CI uses "22"). Node 26 locally shadows jsdom's localStorage; `app/test/setup.ts` adds an in-memory Storage only when missing.
+- L5 (2026-11-28): Screens on the mock adapter. Mock mode wraps the shared mock with `withMockPolicyGuard` (app-only): `ejecutar_ruta` enforces agent + allow-list + max amount; `confirmar_entrega` only by the payee and splits the payment by the payee's rule into destination vaults. Split destinations are `Boveda` addresses (assumption until A documents the `repartir_cobro` remaining-accounts layout). Landing built by a parallel writer; Lenis CSS now imported from `lenis/dist/lenis.css`. Brand doc `app/brand.md` written by hand (`brand-design` skill missing). Checks: 110 tests green, `tsc` clean, lint 0 errors (2 pre-existing warnings). Browser: landing and /split render with no console errors; full click-through not done in the browser (covered by `demo-flow.test.tsx`).
+- L6 (2026-11-28): Next: push `chore/app-testing-library` and `feat/app` (no credentials here), decide on `next@16.4.6`, then T5 when A publishes the program id.
