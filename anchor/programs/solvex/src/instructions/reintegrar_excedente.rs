@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use crate::{constants::*, errors::SolvexError, state::*};
+use crate::{constants::*, errors::SolvexError, state::*, utils::transfer_from_vault};
 
 /// Anyone, after `liberar`: sends one member what they paid on top of their quota.
 /// One member per instruction; batch several in a transaction for the whole group.
@@ -41,6 +41,33 @@ pub struct ReintegrarExcedente<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(_ctx: Context<ReintegrarExcedente>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<ReintegrarExcedente>) -> Result<()> {
+    let boveda = &ctx.accounts.boveda;
+    require!(boveda.estado == EstadoBoveda::Liberada, SolvexError::NotReleased);
+    let idx = boveda
+        .member_index(&ctx.accounts.miembro.key())
+        .ok_or(SolvexError::NotAMember)?;
+    let member = &boveda.miembros[idx];
+    require!(!member.reintegrado, SolvexError::AlreadyRefunded);
+    let monto = member.aportado;
+    require!(monto > 0, SolvexError::NoSurplus);
+
+    transfer_from_vault(
+        boveda,
+        &ctx.accounts.boveda_ata,
+        &ctx.accounts.miembro_ata,
+        &ctx.accounts.mint,
+        &ctx.accounts.token_program,
+        monto,
+    )?;
+
+    let boveda = &mut ctx.accounts.boveda;
+    boveda.total_aportado = boveda
+        .total_aportado
+        .checked_sub(monto)
+        .ok_or(SolvexError::MathOverflow)?;
+    let member = &mut boveda.miembros[idx];
+    member.aportado = 0;
+    member.reintegrado = true;
+    Ok(())
 }

@@ -26,25 +26,6 @@ fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn reintegrar_excedente_returns_not_implemented() {
-    let mut env = setup();
-    let miembro = Pubkey::new_unique();
-    let boveda = set_boveda(&mut env, miembro, Pubkey::new_unique());
-    let miembro_ata = set_ata(&mut env, miembro, 0);
-    let accounts = accounts::ReintegrarExcedente {
-        ejecutor: env.user.pubkey(),
-        boveda,
-        mint: env.mint,
-        miembro,
-        boveda_ata: ata(&boveda, &env.mint),
-        miembro_ata,
-        token_program: TOKEN_PROGRAM,
-    };
-    let ix = ix(accounts, instruction::ReintegrarExcedente {});
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
 fn cancelar_returns_not_implemented() {
     let mut env = setup();
     let miembro = env.user.pubkey();
