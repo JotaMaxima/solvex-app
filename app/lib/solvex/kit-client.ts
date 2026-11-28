@@ -1,10 +1,11 @@
-import type {
-  AccountMeta,
-  Address,
-  GetAccountInfoApi,
-  Instruction,
-  Rpc,
-  TransactionSigner,
+import {
+  AccountRole,
+  type AccountMeta,
+  type Address,
+  type GetAccountInfoApi,
+  type Instruction,
+  type Rpc,
+  type TransactionSigner,
 } from "@solana/kit";
 import {
   fetchMaybeAcuerdo,
@@ -17,7 +18,7 @@ import {
   getCancelarInstruction,
   getCerrarBovedaInstructionAsync,
   getCerrarReglaInstructionAsync,
-  getConfirmarEntregaInstructionAsync,
+  getConfirmarEntregaInstruction,
   getCrearAcuerdoInstructionAsync,
   getCrearBovedaInstructionAsync,
   getCrearReglaInstructionAsync,
@@ -64,6 +65,21 @@ export function createKitSolvexClient(config: KitSolvexClientConfig): SolvexClie
 
   const withRemaining = (ix: Instruction, remaining?: AccountMeta[]): Instruction =>
     remaining?.length ? { ...ix, accounts: [...(ix.accounts ?? []), ...remaining] } : ix;
+
+  /**
+   * `remaining_accounts` of a split (`repartir_cobro`, `confirmar_entrega` with a rule):
+   * per destination, in rule order, its `Boveda` and its token account, both writable.
+   */
+  async function splitAccounts(destinos: { destino: Address }[]): Promise<AccountMeta[]> {
+    const metas: AccountMeta[] = [];
+    for (const { destino } of destinos) {
+      metas.push(
+        { address: destino, role: AccountRole.WRITABLE },
+        { address: await findAtaAddress(destino, mint), role: AccountRole.WRITABLE },
+      );
+    }
+    return metas;
+  }
 
   async function loadBoveda(address: Address) {
     const account = await fetchMaybeBoveda(rpc, address);
@@ -219,6 +235,8 @@ export function createKitSolvexClient(config: KitSolvexClientConfig): SolvexClie
     },
 
     async repartirCobro({ monto, remainingAccounts }) {
+      const rule = await read(await findReglaRepartoAddress(signer.address), fetchMaybeReglaReparto);
+      if (!remainingAccounts && !rule) throw new Error("No split rule to apply");
       const ix = await getRepartirCobroInstructionAsync({
         owner: signer,
         regla: await findReglaRepartoAddress(signer.address),
@@ -226,7 +244,7 @@ export function createKitSolvexClient(config: KitSolvexClientConfig): SolvexClie
         ownerAta: await findAtaAddress(signer.address, mint),
         monto,
       });
-      return sendOne(withRemaining(ix, remainingAccounts));
+      return sendOne(withRemaining(ix, remainingAccounts ?? (await splitAccounts(rule!.data.destinos))));
     },
 
     async cerrarRegla() {
@@ -274,7 +292,9 @@ export function createKitSolvexClient(config: KitSolvexClientConfig): SolvexClie
       if (data.destino.__option === "None") throw new Error("Route not registered yet");
       const destino = data.destino.value;
       const regla = await read(await findReglaRepartoAddress(signer.address), fetchMaybeReglaReparto);
-      const ix = await getConfirmarEntregaInstructionAsync({
+      // Sync builder on purpose: the async one derives the `regla` PDA when it is
+      // omitted, which fails with AccountNotInitialized for a payee without a rule.
+      const ix = getConfirmarEntregaInstruction({
         cobrador: signer,
         pagador: data.pagador,
         acuerdo,
@@ -284,7 +304,8 @@ export function createKitSolvexClient(config: KitSolvexClientConfig): SolvexClie
         destinoAta: await findAtaAddress(destino, mint),
         regla: regla?.address,
       });
-      return sendOne(withRemaining(ix, remainingAccounts));
+      const split = remainingAccounts ?? (regla ? await splitAccounts(regla.data.destinos) : []);
+      return sendOne(withRemaining(ix, split));
     },
 
     async reembolsarAcuerdo({ acuerdo }) {
