@@ -26,34 +26,6 @@ fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn cancelar_returns_not_implemented() {
-    let mut env = setup();
-    let miembro = env.user.pubkey();
-    let boveda = set_boveda(&mut env, miembro, Pubkey::new_unique());
-    let ix = ix(accounts::Cancelar { miembro, boveda }, instruction::Cancelar {});
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
-fn reembolsar_returns_not_implemented() {
-    let mut env = setup();
-    let miembro = Pubkey::new_unique();
-    let boveda = set_boveda(&mut env, miembro, Pubkey::new_unique());
-    let miembro_ata = set_ata(&mut env, miembro, 0);
-    let accounts = accounts::Reembolsar {
-        ejecutor: env.user.pubkey(),
-        boveda,
-        mint: env.mint,
-        miembro,
-        boveda_ata: ata(&boveda, &env.mint),
-        miembro_ata,
-        token_program: TOKEN_PROGRAM,
-    };
-    let ix = ix(accounts, instruction::Reembolsar {});
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
 fn retirar_returns_not_implemented() {
     let mut env = setup();
     let creador = env.user.pubkey();
