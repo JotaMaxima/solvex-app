@@ -84,3 +84,37 @@ pub struct Boveda {
     pub destinatario_propuesto: Option<Pubkey>,
     pub bump: u8,
 }
+
+impl Miembro {
+    /// What the member owes this period: `cuota + deuda - saldo_favor` (floored at 0).
+    pub fn due(&self) -> Result<u64> {
+        let gross = self
+            .cuota
+            .checked_add(self.deuda)
+            .ok_or(crate::errors::SolvexError::MathOverflow)?;
+        Ok(gross.saturating_sub(self.saldo_favor))
+    }
+}
+
+impl Boveda {
+    /// Sum of every member `due` for the current period.
+    pub fn sum_due(&self) -> Result<u64> {
+        let mut total: u64 = 0;
+        for m in &self.miembros {
+            total = total
+                .checked_add(m.due()?)
+                .ok_or(crate::errors::SolvexError::MathOverflow)?;
+        }
+        Ok(total)
+    }
+
+    /// The pool covers every quota when contributions reach the sum of dues
+    /// (shortfalls are covered by other members' excess).
+    pub fn pool_covered(&self) -> Result<bool> {
+        Ok(self.total_aportado >= self.sum_due()?)
+    }
+
+    pub fn member_index(&self, wallet: &Pubkey) -> Option<usize> {
+        self.miembros.iter().position(|m| &m.wallet == wallet)
+    }
+}
