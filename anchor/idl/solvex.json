@@ -1,0 +1,3143 @@
+{
+  "address": "EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W",
+  "metadata": {
+    "name": "solvex",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Solvex programmable vaults (SolarSplit, SolarVault, SolarExchange)"
+  },
+  "instructions": [
+    {
+      "name": "aceptar_acuerdo",
+      "discriminator": [
+        184,
+        135,
+        132,
+        172,
+        136,
+        163,
+        94,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "cobrador",
+          "signer": true,
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "acuerdo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  117,
+                  101,
+                  114,
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.pagador",
+                "account": "Acuerdo"
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.id",
+                "account": "Acuerdo"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "aportar",
+      "discriminator": [
+        161,
+        73,
+        16,
+        189,
+        18,
+        40,
+        217,
+        126
+      ],
+      "accounts": [
+        {
+          "name": "miembro",
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "miembro_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "monto",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "aprobar_destinatario",
+      "discriminator": [
+        246,
+        213,
+        48,
+        230,
+        0,
+        109,
+        102,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "miembro",
+          "docs": [
+            "Membership is validated against `boveda.miembros` in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancelar",
+      "discriminator": [
+        228,
+        249,
+        164,
+        4,
+        249,
+        242,
+        218,
+        90
+      ],
+      "accounts": [
+        {
+          "name": "miembro",
+          "docs": [
+            "Membership is validated against `boveda.miembros` in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cerrar_boveda",
+      "discriminator": [
+        213,
+        34,
+        127,
+        64,
+        32,
+        172,
+        20,
+        181
+      ],
+      "accounts": [
+        {
+          "name": "creador",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creador"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          },
+          "relations": [
+            "politica"
+          ]
+        },
+        {
+          "name": "politica",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  116,
+                  105,
+                  99,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cerrar_regla",
+      "discriminator": [
+        220,
+        122,
+        190,
+        19,
+        101,
+        251,
+        44,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "regla"
+          ]
+        },
+        {
+          "name": "regla",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  112,
+                  97,
+                  114,
+                  116,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "confirmar_entrega",
+      "discriminator": [
+        53,
+        10,
+        78,
+        152,
+        124,
+        6,
+        171,
+        21
+      ],
+      "accounts": [
+        {
+          "name": "cobrador",
+          "signer": true,
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "pagador",
+          "docs": [
+            "Receives the rent of `Acuerdo` and the escrow ATA."
+          ],
+          "writable": true,
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "acuerdo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  117,
+                  101,
+                  114,
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pagador"
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.id",
+                "account": "Acuerdo"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "escrow_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "acuerdo"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "destino"
+        },
+        {
+          "name": "destino_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "destino"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "regla",
+          "docs": [
+            "Payee split rule, if any."
+          ],
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  112,
+                  97,
+                  114,
+                  116,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cobrador"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "crear_acuerdo",
+      "discriminator": [
+        244,
+        220,
+        170,
+        198,
+        139,
+        62,
+        184,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "pagador",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cobrador"
+        },
+        {
+          "name": "boveda",
+          "docs": [
+            "Payee SolarExchange vault that owns the agent policy."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          },
+          "relations": [
+            "politica"
+          ]
+        },
+        {
+          "name": "politica",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  116,
+                  105,
+                  99,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "acuerdo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  117,
+                  101,
+                  114,
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pagador"
+              },
+              {
+                "kind": "arg",
+                "path": "args.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "pagador_ata",
+          "writable": true
+        },
+        {
+          "name": "escrow_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "acuerdo"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CrearAcuerdoArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "crear_boveda",
+      "discriminator": [
+        152,
+        203,
+        235,
+        83,
+        197,
+        244,
+        218,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "creador",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creador"
+              },
+              {
+                "kind": "arg",
+                "path": "args.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "politica",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  116,
+                  105,
+                  99,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CrearBovedaArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "crear_regla",
+      "discriminator": [
+        229,
+        81,
+        154,
+        7,
+        146,
+        165,
+        113,
+        113
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "regla",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  112,
+                  97,
+                  114,
+                  116,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "destinos",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "DestinoReparto"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ejecutar_ruta",
+      "discriminator": [
+        102,
+        10,
+        52,
+        99,
+        144,
+        32,
+        164,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "agente",
+          "signer": true,
+          "relations": [
+            "politica"
+          ]
+        },
+        {
+          "name": "politica",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  116,
+                  105,
+                  99,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "politica.boveda",
+                "account": "Politica"
+              }
+            ]
+          },
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "acuerdo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  117,
+                  101,
+                  114,
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.pagador",
+                "account": "Acuerdo"
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.id",
+                "account": "Acuerdo"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "ruta_id",
+          "type": "string"
+        },
+        {
+          "name": "destino",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "liberar",
+      "discriminator": [
+        30,
+        31,
+        42,
+        198,
+        128,
+        219,
+        160,
+        194
+      ],
+      "accounts": [
+        {
+          "name": "ejecutor",
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "destinatario",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "destinatario_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "destinatario"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "proponer_destinatario",
+      "discriminator": [
+        9,
+        234,
+        12,
+        148,
+        31,
+        235,
+        76,
+        86
+      ],
+      "accounts": [
+        {
+          "name": "miembro",
+          "docs": [
+            "Membership is validated against `boveda.miembros` in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "nuevo_destinatario",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "reembolsar",
+      "discriminator": [
+        102,
+        99,
+        137,
+        168,
+        134,
+        13,
+        172,
+        97
+      ],
+      "accounts": [
+        {
+          "name": "ejecutor",
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "miembro"
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "miembro_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "miembro"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reembolsar_acuerdo",
+      "discriminator": [
+        143,
+        112,
+        6,
+        16,
+        97,
+        192,
+        242,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "ejecutor",
+          "signer": true
+        },
+        {
+          "name": "pagador",
+          "writable": true,
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "acuerdo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  117,
+                  101,
+                  114,
+                  100,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pagador"
+              },
+              {
+                "kind": "account",
+                "path": "acuerdo.id",
+                "account": "Acuerdo"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "acuerdo"
+          ]
+        },
+        {
+          "name": "escrow_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "acuerdo"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "pagador_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "pagador"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reintegrar_excedente",
+      "discriminator": [
+        68,
+        147,
+        59,
+        44,
+        28,
+        236,
+        162,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "ejecutor",
+          "signer": true
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "boveda.creador",
+                "account": "Boveda"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "miembro"
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "miembro_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "miembro"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "repartir_cobro",
+      "discriminator": [
+        48,
+        146,
+        95,
+        41,
+        192,
+        134,
+        166,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "regla"
+          ]
+        },
+        {
+          "name": "regla",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  112,
+                  97,
+                  114,
+                  116,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "regla"
+          ]
+        },
+        {
+          "name": "owner_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "monto",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "retirar",
+      "discriminator": [
+        52,
+        235,
+        203,
+        198,
+        101,
+        201,
+        49,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "creador",
+          "signer": true,
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creador"
+              },
+              {
+                "kind": "account",
+                "path": "boveda.id",
+                "account": "Boveda"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "boveda"
+          ]
+        },
+        {
+          "name": "boveda_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "boveda"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "creador_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "monto",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Acuerdo",
+      "discriminator": [
+        210,
+        54,
+        117,
+        160,
+        118,
+        89,
+        137,
+        102
+      ]
+    },
+    {
+      "name": "Boveda",
+      "discriminator": [
+        51,
+        42,
+        155,
+        1,
+        44,
+        232,
+        78,
+        11
+      ]
+    },
+    {
+      "name": "Politica",
+      "discriminator": [
+        228,
+        17,
+        137,
+        247,
+        124,
+        86,
+        6,
+        132
+      ]
+    },
+    {
+      "name": "ReglaReparto",
+      "discriminator": [
+        222,
+        0,
+        5,
+        185,
+        156,
+        115,
+        75,
+        239
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotImplemented",
+      "msg": "Instruction not implemented yet"
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorized",
+      "msg": "Signer is not authorized for this action"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidMint",
+      "msg": "Token mint does not match the account mint"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidTokenAccount",
+      "msg": "Token account does not match the expected one"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidVaultType",
+      "msg": "Vault type is not valid for this action"
+    },
+    {
+      "code": 6007,
+      "name": "TooManyMembers",
+      "msg": "A vault cannot have more than 10 members"
+    },
+    {
+      "code": 6008,
+      "name": "NoMembers",
+      "msg": "A vault needs at least one member"
+    },
+    {
+      "code": 6009,
+      "name": "DuplicateMember",
+      "msg": "The same wallet appears twice in the member list"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidQuota",
+      "msg": "Every member quota must be greater than zero"
+    },
+    {
+      "code": 6011,
+      "name": "QuotaSumMismatch",
+      "msg": "Member quotas do not add up to the target amount"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidDueDate",
+      "msg": "Due date must be in the future"
+    },
+    {
+      "code": 6013,
+      "name": "InvalidRecipient",
+      "msg": "Recipient is not valid"
+    },
+    {
+      "code": 6014,
+      "name": "NameTooLong",
+      "msg": "Vault name is too long"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidPeriod",
+      "msg": "Recurring period is not valid"
+    },
+    {
+      "code": 6016,
+      "name": "NotAMember",
+      "msg": "Signer is not a member of this vault"
+    },
+    {
+      "code": 6017,
+      "name": "VaultNotActive",
+      "msg": "Vault is not active"
+    },
+    {
+      "code": 6018,
+      "name": "AlreadyReleased",
+      "msg": "Vault was already released"
+    },
+    {
+      "code": 6019,
+      "name": "ReleaseConditionsNotMet",
+      "msg": "Release conditions are not met yet"
+    },
+    {
+      "code": 6020,
+      "name": "NotReleased",
+      "msg": "Vault has not been released yet"
+    },
+    {
+      "code": 6021,
+      "name": "NoSurplus",
+      "msg": "Member has no surplus to refund"
+    },
+    {
+      "code": 6022,
+      "name": "GracePeriodNotOver",
+      "msg": "Grace period has not ended yet"
+    },
+    {
+      "code": 6023,
+      "name": "PoolComplete",
+      "msg": "Pool is complete; the vault cannot be cancelled"
+    },
+    {
+      "code": 6024,
+      "name": "NotCancelled",
+      "msg": "Vault is not cancelled"
+    },
+    {
+      "code": 6025,
+      "name": "AlreadyRefunded",
+      "msg": "Member was already refunded"
+    },
+    {
+      "code": 6026,
+      "name": "VaultNotEmpty",
+      "msg": "Vault token account must be empty before closing"
+    },
+    {
+      "code": 6027,
+      "name": "InsufficientFunds",
+      "msg": "Insufficient funds in the vault"
+    },
+    {
+      "code": 6028,
+      "name": "InvalidSplitTotal",
+      "msg": "Split percentages must add up to 100% (10000 bps)"
+    },
+    {
+      "code": 6029,
+      "name": "TooManySplitDestinations",
+      "msg": "A split rule cannot have more than 4 destinations"
+    },
+    {
+      "code": 6030,
+      "name": "NoSplitDestinations",
+      "msg": "A split rule needs at least one destination"
+    },
+    {
+      "code": 6031,
+      "name": "SplitDestinationMismatch",
+      "msg": "Split destination does not match the rule"
+    },
+    {
+      "code": 6032,
+      "name": "InvalidRemainingAccounts",
+      "msg": "Wrong number of remaining accounts for the split"
+    },
+    {
+      "code": 6033,
+      "name": "TooManyAllowedDestinations",
+      "msg": "A policy cannot have more than 4 allowed destinations"
+    },
+    {
+      "code": 6034,
+      "name": "DestinationNotAllowed",
+      "msg": "Destination is not in the policy allow-list"
+    },
+    {
+      "code": 6035,
+      "name": "AmountExceedsLimit",
+      "msg": "Amount exceeds the policy limit"
+    },
+    {
+      "code": 6036,
+      "name": "PolicyMismatch",
+      "msg": "Policy does not belong to the payee"
+    },
+    {
+      "code": 6037,
+      "name": "InvalidAgreementState",
+      "msg": "Agreement is not in the expected state"
+    },
+    {
+      "code": 6038,
+      "name": "AgreementAlreadyAccepted",
+      "msg": "Agreement was already accepted"
+    },
+    {
+      "code": 6039,
+      "name": "AgreementNotAccepted",
+      "msg": "Agreement has not been accepted"
+    },
+    {
+      "code": 6040,
+      "name": "RouteNotRegistered",
+      "msg": "No route has been registered for this agreement"
+    },
+    {
+      "code": 6041,
+      "name": "DeadlineExpired",
+      "msg": "Agreement deadline has passed"
+    },
+    {
+      "code": 6042,
+      "name": "DeadlineNotReached",
+      "msg": "Agreement deadline has not passed yet"
+    },
+    {
+      "code": 6043,
+      "name": "InvalidCurrency",
+      "msg": "Currency code is not valid"
+    },
+    {
+      "code": 6044,
+      "name": "RouteIdTooLong",
+      "msg": "Route id is too long"
+    },
+    {
+      "code": 6045,
+      "name": "DestinationMismatch",
+      "msg": "Delivery destination does not match the registered route"
+    },
+    {
+      "code": 6046,
+      "name": "NoPendingRecipientChange",
+      "msg": "There is no pending recipient change"
+    },
+    {
+      "code": 6047,
+      "name": "RecipientChangeAlreadyPending",
+      "msg": "A recipient change is already pending"
+    },
+    {
+      "code": 6048,
+      "name": "AlreadyApproved",
+      "msg": "Member already approved this change"
+    }
+  ],
+  "types": [
+    {
+      "name": "Acuerdo",
+      "docs": [
+        "Cross-border payment agreement (SolarExchange).",
+        "PDA: `[\"acuerdo\", pagador, id.to_le_bytes()]`. Funds sit in the ATA of this PDA (escrow)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pagador",
+            "type": "pubkey"
+          },
+          {
+            "name": "cobrador",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "Token held in escrow (USDC or EURC)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "monto",
+            "docs": [
+              "Amount in escrow, in token base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "moneda_origen",
+            "type": "string"
+          },
+          {
+            "name": "moneda_destino",
+            "type": "string"
+          },
+          {
+            "name": "politica",
+            "docs": [
+              "Payee `Politica` that limits what the agent can register."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "ruta_id",
+            "docs": [
+              "Route chosen by the agent (catalog id). Empty until `ejecutar_ruta`."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "destino",
+            "docs": [
+              "Where `confirmar_entrega` sends the funds. Set by `ejecutar_ruta`."
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "plazo",
+            "docs": [
+              "Deadline (unix timestamp). After it, `reembolsar_acuerdo` refunds the payer."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "estado",
+            "type": {
+              "defined": {
+                "name": "EstadoAcuerdo"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Boveda",
+      "docs": [
+        "A programmable vault. PDA: `[\"boveda\", creador, id.to_le_bytes()]`.",
+        "Its USDC lives in the ATA of this PDA; only the program can move it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creador",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "tipo",
+            "type": {
+              "defined": {
+                "name": "TipoBoveda"
+              }
+            }
+          },
+          {
+            "name": "estado",
+            "type": {
+              "defined": {
+                "name": "EstadoBoveda"
+              }
+            }
+          },
+          {
+            "name": "nombre",
+            "type": "string"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "Token mint held by the vault (USDC)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "destinatario",
+            "docs": [
+              "Who gets paid on `liberar`. For SolarVault it is the creator."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "monto_meta",
+            "docs": [
+              "Target amount in USDC base units (pool total or savings goal)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "vencimiento",
+            "docs": [
+              "Due date / goal date as a unix timestamp."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "dias_gracia",
+            "type": "u16"
+          },
+          {
+            "name": "periodo",
+            "docs": [
+              "Recurring period in seconds. `0` means the vault is not recurring."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "modo_excedente",
+            "type": {
+              "defined": {
+                "name": "ModoExcedente"
+              }
+            }
+          },
+          {
+            "name": "total_aportado",
+            "docs": [
+              "Sum of every member `aportado` for the current period."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "miembros",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "Miembro"
+                }
+              }
+            }
+          },
+          {
+            "name": "destinatario_propuesto",
+            "docs": [
+              "Pending recipient change; applies only when every member approves."
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrearAcuerdoArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "docs": [
+              "Payer-chosen id; part of the `Acuerdo` seeds."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "monto",
+            "docs": [
+              "Amount deposited into escrow, in token base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "moneda_origen",
+            "type": "string"
+          },
+          {
+            "name": "moneda_destino",
+            "type": "string"
+          },
+          {
+            "name": "plazo",
+            "docs": [
+              "Deadline (unix timestamp) for `confirmar_entrega`."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrearBovedaArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "docs": [
+              "Creator-chosen id; part of the `Boveda` seeds."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "tipo",
+            "type": {
+              "defined": {
+                "name": "TipoBoveda"
+              }
+            }
+          },
+          {
+            "name": "nombre",
+            "type": "string"
+          },
+          {
+            "name": "destinatario",
+            "type": "pubkey"
+          },
+          {
+            "name": "monto_meta",
+            "type": "u64"
+          },
+          {
+            "name": "vencimiento",
+            "type": "i64"
+          },
+          {
+            "name": "dias_gracia",
+            "type": "u16"
+          },
+          {
+            "name": "periodo",
+            "docs": [
+              "Recurring period in seconds; `0` = not recurring."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "modo_excedente",
+            "type": {
+              "defined": {
+                "name": "ModoExcedente"
+              }
+            }
+          },
+          {
+            "name": "miembros",
+            "docs": [
+              "Up to 10 members. SolarVault: exactly the creator."
+            ],
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "NuevoMiembro"
+                }
+              }
+            }
+          },
+          {
+            "name": "agente",
+            "docs": [
+              "`Politica.agente`. Use the default pubkey when the vault has no agent."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "destinos_permitidos",
+            "docs": [
+              "`Politica.destinos_permitidos` (max 4)."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "monto_maximo",
+            "docs": [
+              "`Politica.monto_maximo`."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DestinoReparto",
+      "docs": [
+        "One destination of a split, in basis points (10000 = 100%)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "destino",
+            "docs": [
+              "Owner of the receiving token account: a `Boveda` PDA or a wallet."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EstadoAcuerdo",
+      "docs": [
+        "Lifecycle of a SolarExchange agreement while it is open.",
+        "The account is closed on `confirmar_entrega` or `reembolsar_acuerdo`."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Creado"
+          },
+          {
+            "name": "Aceptado"
+          },
+          {
+            "name": "RutaRegistrada"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EstadoBoveda",
+      "docs": [
+        "Lifecycle of a vault. `liberar` and `cancelar` are one-way transitions."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Activa"
+          },
+          {
+            "name": "Liberada"
+          },
+          {
+            "name": "Cancelada"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Miembro",
+      "docs": [
+        "One member of a vault. Members live inside `Boveda`; there is no separate account."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "cuota",
+            "docs": [
+              "Quota for the current period, in USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "aportado",
+            "docs": [
+              "Accumulated contribution for the current period, in USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "deuda",
+            "docs": [
+              "Debt carried to the next period when others covered this member."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "saldo_favor",
+            "docs": [
+              "Credit carried to the next period when this member covered others."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "aprobo_destinatario",
+            "docs": [
+              "Approval of the pending `Boveda.destinatario_propuesto`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "reintegrado",
+            "docs": [
+              "Set once the member got their surplus or refund back (idempotency guard)."
+            ],
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ModoExcedente",
+      "docs": [
+        "What happens to what a member paid on top of their quota (SolarSplit)."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Reintegrar"
+          },
+          {
+            "name": "SaldoFavor"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NuevoMiembro",
+      "docs": [
+        "Input for each member in `crear_boveda`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "cuota",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Politica",
+      "docs": [
+        "Limits the program enforces on the AI agent. PDA: `[\"politica\", boveda]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "boveda",
+            "type": "pubkey"
+          },
+          {
+            "name": "agente",
+            "docs": [
+              "The only key allowed to call `ejecutar_ruta`."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "destinos_permitidos",
+            "docs": [
+              "Destinations the agent may register (payee wallet or provider deposit address)."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "monto_maximo",
+            "docs": [
+              "Maximum amount per agreement, in token base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReglaReparto",
+      "docs": [
+        "How an incoming payment is split across vaults. PDA: `[\"reparto\", owner]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "destinos",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "DestinoReparto"
+                }
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TipoBoveda",
+      "docs": [
+        "Which of the three Solvex modules a vault belongs to."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "SolarVault"
+          },
+          {
+            "name": "SolarSplit"
+          },
+          {
+            "name": "SolarExchange"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "ACUERDO_SEED",
+      "docs": [
+        "PDA seed for `Acuerdo`: `[\"acuerdo\", pagador, id.to_le_bytes()]`."
+      ],
+      "type": "bytes",
+      "value": "[97, 99, 117, 101, 114, 100, 111]"
+    },
+    {
+      "name": "BOVEDA_SEED",
+      "docs": [
+        "PDA seed for `Boveda`: `[\"boveda\", creador, id.to_le_bytes()]`."
+      ],
+      "type": "bytes",
+      "value": "[98, 111, 118, 101, 100, 97]"
+    },
+    {
+      "name": "BPS_TOTAL",
+      "docs": [
+        "Split percentages are expressed in basis points; they must add up to this value."
+      ],
+      "type": "u16",
+      "value": "10000"
+    },
+    {
+      "name": "MAX_DESTINOS_PERMITIDOS",
+      "docs": [
+        "Maximum number of allowed destinations in a `Politica`."
+      ],
+      "type": "u8",
+      "value": "4"
+    },
+    {
+      "name": "MAX_DESTINOS_REPARTO",
+      "docs": [
+        "Maximum number of destinations in a `ReglaReparto`."
+      ],
+      "type": "u8",
+      "value": "4"
+    },
+    {
+      "name": "MAX_MIEMBROS",
+      "docs": [
+        "Fixed member cap so the `Boveda` size (and its rent) is known in advance."
+      ],
+      "type": "u8",
+      "value": "10"
+    },
+    {
+      "name": "MAX_MONEDA_LEN",
+      "docs": [
+        "Maximum byte length of a currency code (`Acuerdo.moneda_origen` / `moneda_destino`)."
+      ],
+      "type": "u8",
+      "value": "8"
+    },
+    {
+      "name": "MAX_NOMBRE_LEN",
+      "docs": [
+        "Maximum byte length of `Boveda.nombre`."
+      ],
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "MAX_RUTA_ID_LEN",
+      "docs": [
+        "Maximum byte length of `Acuerdo.ruta_id`."
+      ],
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "POLITICA_SEED",
+      "docs": [
+        "PDA seed for `Politica`: `[\"politica\", boveda]`."
+      ],
+      "type": "bytes",
+      "value": "[112, 111, 108, 105, 116, 105, 99, 97]"
+    },
+    {
+      "name": "REPARTO_SEED",
+      "docs": [
+        "PDA seed for `ReglaReparto`: `[\"reparto\", owner]`."
+      ],
+      "type": "bytes",
+      "value": "[114, 101, 112, 97, 114, 116, 111]"
+    },
+    {
+      "name": "SEGUNDOS_POR_DIA",
+      "docs": [
+        "Seconds in one day, used to turn `dias_gracia` into a timestamp offset."
+      ],
+      "type": "i64",
+      "value": "86400"
+    }
+  ]
+}

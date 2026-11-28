@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "simulado": true,
+  "nota": "Simulated catalog for the hackathon. Providers, fees and times are placeholders, not real quotes.",
+  "rieles": [
+    { "id": "sepa", "nombre": "SEPA", "moneda": "EUR", "region": "EU", "tipo": "banco" },
+    { "id": "pix", "nombre": "Pix", "moneda": "BRL", "region": "BR", "tipo": "banco" },
+    { "id": "spei", "nombre": "SPEI", "moneda": "MXN", "region": "MX", "tipo": "banco" },
+    { "id": "cvu", "nombre": "CVU", "moneda": "ARS", "region": "AR", "tipo": "billetera" },
+    { "id": "solana", "nombre": "Solana wallet", "moneda": "USDC", "region": "GLOBAL", "tipo": "onchain" }
+  ],
+  "rutas": [
+    {
+      "id": "sepa-eurc-usdc-wallet",
+      "origen": { "riel": "sepa", "moneda": "EUR" },
+      "destino": { "riel": "solana", "moneda": "USDC" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "EUR", "hacia": "EURC", "proveedor": "simulated-onramp-eu" },
+        { "tipo": "swap", "desde": "EURC", "hacia": "USDC", "proveedor": "jupiter" }
+      ],
+      "comisionBps": 60,
+      "tiempoEstimadoMin": 15,
+      "liquidacionOnchain": true
+    },
+    {
+      "id": "sepa-eurc-usdc-cvu",
+      "origen": { "riel": "sepa", "moneda": "EUR" },
+      "destino": { "riel": "cvu", "moneda": "ARS" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "EUR", "hacia": "EURC", "proveedor": "simulated-onramp-eu" },
+        { "tipo": "swap", "desde": "EURC", "hacia": "USDC", "proveedor": "jupiter" },
+        { "tipo": "offramp", "desde": "USDC", "hacia": "ARS", "proveedor": "simulated-offramp-ar" }
+      ],
+      "comisionBps": 120,
+      "tiempoEstimadoMin": 45,
+      "liquidacionOnchain": false
+    },
+    {
+      "id": "pix-usdc-wallet",
+      "origen": { "riel": "pix", "moneda": "BRL" },
+      "destino": { "riel": "solana", "moneda": "USDC" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "BRL", "hacia": "USDC", "proveedor": "simulated-onramp-br" }
+      ],
+      "comisionBps": 80,
+      "tiempoEstimadoMin": 10,
+      "liquidacionOnchain": true
+    },
+    {
+      "id": "pix-usdc-cvu",
+      "origen": { "riel": "pix", "moneda": "BRL" },
+      "destino": { "riel": "cvu", "moneda": "ARS" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "BRL", "hacia": "USDC", "proveedor": "simulated-onramp-br" },
+        { "tipo": "offramp", "desde": "USDC", "hacia": "ARS", "proveedor": "simulated-offramp-ar" }
+      ],
+      "comisionBps": 150,
+      "tiempoEstimadoMin": 40,
+      "liquidacionOnchain": false
+    },
+    {
+      "id": "spei-usdc-wallet",
+      "origen": { "riel": "spei", "moneda": "MXN" },
+      "destino": { "riel": "solana", "moneda": "USDC" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "MXN", "hacia": "USDC", "proveedor": "simulated-onramp-mx" }
+      ],
+      "comisionBps": 70,
+      "tiempoEstimadoMin": 10,
+      "liquidacionOnchain": true
+    },
+    {
+      "id": "spei-usdc-cvu",
+      "origen": { "riel": "spei", "moneda": "MXN" },
+      "destino": { "riel": "cvu", "moneda": "ARS" },
+      "pasos": [
+        { "tipo": "onramp", "desde": "MXN", "hacia": "USDC", "proveedor": "simulated-onramp-mx" },
+        { "tipo": "offramp", "desde": "USDC", "hacia": "ARS", "proveedor": "simulated-offramp-ar" }
+      ],
+      "comisionBps": 140,
+      "tiempoEstimadoMin": 40,
+      "liquidacionOnchain": false
+    },
+    {
+      "id": "usdc-wallet-cvu",
+      "origen": { "riel": "solana", "moneda": "USDC" },
+      "destino": { "riel": "cvu", "moneda": "ARS" },
+      "pasos": [
+        { "tipo": "offramp", "desde": "USDC", "hacia": "ARS", "proveedor": "simulated-offramp-ar" }
+      ],
+      "comisionBps": 90,
+      "tiempoEstimadoMin": 30,
+      "liquidacionOnchain": false
+    }
+  ]
+}
