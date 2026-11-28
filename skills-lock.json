@@ -246,6 +246,13 @@
       "skillPath": "skills/mobile-native/SKILL.md",
       "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e"
     },
+    "motion": {
+      "source": "motiondivision/ai-kit",
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "sourceType": "github",
+      "skillPath": "plugins/motion/skills/motion/SKILL.md",
+      "computedHash": "3a6d5fb4a08f1bedb937151882e4818e551a20b49359092b7b370d2a0729147e"
+    },
     "pick-ui-library": {
       "source": "emilkowalski/skills",
       "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
