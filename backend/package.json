@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "lint": "eslint . && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cron": "vite-node src/main.ts"
   },
   "dependencies": {
     "@solana/kit": "^6.3.0"
@@ -15,6 +16,7 @@
     "eslint": "^9",
     "typescript": "^5",
     "typescript-eslint": "^8",
+    "vite-node": "^3.2.4",
     "vitest": "^3"
   }
 }
