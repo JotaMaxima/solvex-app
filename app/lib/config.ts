@@ -48,6 +48,11 @@ export function readAppConfig(env: AppEnv): AppConfig {
   };
 }
 
+/** `https://host/?api-key=k` -> `wss://host/?api-key=k`. */
+export function toWsUrl(httpUrl: string): string {
+  return httpUrl.replace(/^http(s?):\/\//, (_, s: string) => `ws${s}://`);
+}
+
 // Next.js only inlines NEXT_PUBLIC_* when read as literal `process.env.X`.
 export const appConfig = readAppConfig({
   NEXT_PUBLIC_SOLVEX_ADAPTER: process.env.NEXT_PUBLIC_SOLVEX_ADAPTER,

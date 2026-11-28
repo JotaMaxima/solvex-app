@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readAppConfig } from "./config";
+import { readAppConfig, toWsUrl } from "./config";
 
 const MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 
@@ -50,5 +50,14 @@ describe("app config from environment", () => {
     expect(() =>
       readAppConfig({ NEXT_PUBLIC_SOLVEX_ADAPTER: "legacy" })
     ).toThrow("NEXT_PUBLIC_SOLVEX_ADAPTER");
+  });
+});
+
+describe("RPC websocket URL", () => {
+  it("derives the websocket URL from the HTTP RPC URL, keeping the API key", () => {
+    expect(toWsUrl("https://devnet.helius-rpc.com/?api-key=k")).toBe(
+      "wss://devnet.helius-rpc.com/?api-key=k"
+    );
+    expect(toWsUrl("http://localhost:8899")).toBe("ws://localhost:8899");
   });
 });

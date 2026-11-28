@@ -1,5 +1,6 @@
 import { createEmptyClient } from "@solana/kit";
 import { rpc, rpcAirdrop } from "@solana/kit-plugin-rpc";
+import { appConfig, toWsUrl } from "./config";
 
 export type ClusterMoniker = "devnet" | "testnet" | "mainnet" | "localnet";
 
@@ -11,14 +12,15 @@ export const CLUSTERS: ClusterMoniker[] = [
 ];
 
 const CLUSTER_URLS: Record<ClusterMoniker, string> = {
-  devnet: "https://api.devnet.solana.com",
+  // Helius when NEXT_PUBLIC_HELIUS_RPC_URL is set (DOC03 §3.1: not the public endpoint).
+  devnet: appConfig.rpcUrl,
   testnet: "https://api.testnet.solana.com",
   mainnet: "https://api.mainnet-beta.solana.com",
   localnet: "http://localhost:8899",
 };
 
 const WS_URLS: Record<ClusterMoniker, string> = {
-  devnet: "wss://api.devnet.solana.com",
+  devnet: toWsUrl(appConfig.rpcUrl),
   testnet: "wss://api.testnet.solana.com",
   mainnet: "wss://api.mainnet-beta.solana.com",
   localnet: "ws://localhost:8900",
