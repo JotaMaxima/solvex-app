@@ -117,4 +117,21 @@ impl Boveda {
     pub fn member_index(&self, wallet: &Pubkey) -> Option<usize> {
         self.miembros.iter().position(|m| &m.wallet == wallet)
     }
+
+    /// Applies the pending recipient once every member approved it, then clears the
+    /// proposal and the approvals. Returns whether the change was applied.
+    pub fn apply_recipient_if_unanimous(&mut self) -> bool {
+        let Some(nuevo) = self.destinatario_propuesto else {
+            return false;
+        };
+        if !self.miembros.iter().all(|m| m.aprobo_destinatario) {
+            return false;
+        }
+        self.destinatario = nuevo;
+        self.destinatario_propuesto = None;
+        for m in self.miembros.iter_mut() {
+            m.aprobo_destinatario = false;
+        }
+        true
+    }
 }

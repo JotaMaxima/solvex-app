@@ -16,6 +16,26 @@ pub struct ProponerDestinatario<'info> {
     pub boveda: Box<Account<'info, Boveda>>,
 }
 
-pub fn handler(_ctx: Context<ProponerDestinatario>, _nuevo_destinatario: Pubkey) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<ProponerDestinatario>, nuevo_destinatario: Pubkey) -> Result<()> {
+    let boveda = &mut ctx.accounts.boveda;
+    let idx = boveda
+        .member_index(&ctx.accounts.miembro.key())
+        .ok_or(SolvexError::NotAMember)?;
+    require!(boveda.estado == EstadoBoveda::Activa, SolvexError::VaultNotActive);
+    require!(
+        boveda.destinatario_propuesto.is_none(),
+        SolvexError::RecipientChangeAlreadyPending
+    );
+    require!(
+        nuevo_destinatario != Pubkey::default() && nuevo_destinatario != boveda.destinatario,
+        SolvexError::InvalidRecipient
+    );
+
+    for m in boveda.miembros.iter_mut() {
+        m.aprobo_destinatario = false;
+    }
+    boveda.miembros[idx].aprobo_destinatario = true;
+    boveda.destinatario_propuesto = Some(nuevo_destinatario);
+    boveda.apply_recipient_if_unanimous();
+    Ok(())
 }

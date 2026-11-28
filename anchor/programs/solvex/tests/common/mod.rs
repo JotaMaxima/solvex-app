@@ -419,3 +419,17 @@ pub fn reembolsar_ix(env: &Env, boveda: Pubkey, miembro: Pubkey) -> Instruction 
         instruction::Reembolsar {},
     )
 }
+
+pub fn proponer_ix(boveda: Pubkey, miembro: &Pubkey, nuevo: Pubkey) -> Instruction {
+    ix(
+        accounts::ProponerDestinatario { miembro: *miembro, boveda },
+        instruction::ProponerDestinatario { nuevo_destinatario: nuevo },
+    )
+}
+
+pub fn aprobar_ix(boveda: Pubkey, miembro: &Pubkey) -> Instruction {
+    ix(
+        accounts::AprobarDestinatario { miembro: *miembro, boveda },
+        instruction::AprobarDestinatario {},
+    )
+}

@@ -61,30 +61,6 @@ fn cerrar_boveda_returns_not_implemented() {
     assert_not_implemented(&mut env, ix, &[]);
 }
 
-#[test]
-fn proponer_destinatario_returns_not_implemented() {
-    let mut env = setup();
-    let miembro = env.user.pubkey();
-    let boveda = set_boveda(&mut env, miembro, Pubkey::new_unique());
-    let ix = ix(
-        accounts::ProponerDestinatario { miembro, boveda },
-        instruction::ProponerDestinatario { nuevo_destinatario: Pubkey::new_unique() },
-    );
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
-fn aprobar_destinatario_returns_not_implemented() {
-    let mut env = setup();
-    let miembro = env.user.pubkey();
-    let boveda = set_boveda(&mut env, miembro, Pubkey::new_unique());
-    let ix = ix(
-        accounts::AprobarDestinatario { miembro, boveda },
-        instruction::AprobarDestinatario {},
-    );
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
 // ---------------------------------------------------------------------------
 // ReglaReparto
 // ---------------------------------------------------------------------------
