@@ -26,25 +26,6 @@ fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn liberar_returns_not_implemented() {
-    let mut env = setup();
-    let destinatario = Pubkey::new_unique();
-    let boveda = set_boveda(&mut env, Pubkey::new_unique(), destinatario);
-    let destinatario_ata = set_ata(&mut env, destinatario, 0);
-    let accounts = accounts::Liberar {
-        ejecutor: env.user.pubkey(),
-        boveda,
-        mint: env.mint,
-        destinatario,
-        boveda_ata: ata(&boveda, &env.mint),
-        destinatario_ata,
-        token_program: TOKEN_PROGRAM,
-    };
-    let ix = ix(accounts, instruction::Liberar {});
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
 fn reintegrar_excedente_returns_not_implemented() {
     let mut env = setup();
     let miembro = Pubkey::new_unique();
