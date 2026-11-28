@@ -38,7 +38,7 @@ const PRODUCTS = [
       "An AI agent proposes 2 to 3 routes, each with cost, amount and time.",
       "The money sits in escrow: it arrives or it is refunded.",
       "The agent can only register a route from an allow-list.",
-      "Only the payee's `confirm_entrega` moves the escrow.",
+      "Only the payee's confirmation (confirmar_entrega) moves the escrow.",
     ],
   },
 ] as const;
