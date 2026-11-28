@@ -281,3 +281,38 @@ fn vault_releases_partial_savings_at_due_date() {
     assert_eq!(token_balance(&g.env, &g.vault_ata), 0);
     assert_err(release(&mut g), SolvexError::AlreadyReleased);
 }
+
+/// Anchor `ConstraintHasOne`: the frozen `has_one = mint` runs before the handler.
+const HAS_ONE: u32 = 2001;
+
+#[test]
+fn rejects_when_the_vault_holds_less_than_the_goal() {
+    // Counters say the pool is covered but the token account is short (never reachable
+    // through `aportar`; guards the transfer against a corrupted ledger).
+    let mut g = group();
+    let mut b = read_boveda(&g.env, &g.boveda);
+    for m in b.miembros.iter_mut() {
+        m.aportado = 100 * USDC;
+    }
+    b.total_aportado = 300 * USDC;
+    write_boveda(&mut g.env, g.boveda, &b);
+    after_due(&mut g);
+    assert_err(release(&mut g), SolvexError::InsufficientFunds);
+    assert_eq!(token_balance(&g.env, &g.landlord_ata), 0);
+    assert_eq!(read_boveda(&g.env, &g.boveda).estado, EstadoBoveda::Activa);
+}
+
+#[test]
+fn rejects_a_mint_that_is_not_the_vault_mint() {
+    let mut g = group();
+    for who in 0..3 {
+        pay(&mut g, who, 100 * USDC);
+    }
+    after_due(&mut g);
+    let other = set_other_mint(&mut g.env);
+    let mut ix = liberar_ix(&g.env, g.boveda, g.landlord);
+    ix.accounts[2].pubkey = other;
+    let err = send(&mut g.env, ix, &[]).unwrap_err();
+    assert_eq!(error_code(&err), Some(HAS_ONE));
+    assert_eq!(token_balance(&g.env, &g.vault_ata), 300 * USDC);
+}

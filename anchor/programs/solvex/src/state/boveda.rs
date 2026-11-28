@@ -108,10 +108,23 @@ impl Boveda {
         Ok(total)
     }
 
-    /// The pool covers every quota when contributions reach the sum of dues
-    /// (shortfalls are covered by other members' excess).
+    /// Sum of every member `aportado` in the current period. Unlike `total_aportado`
+    /// it excludes tokens carried over from the previous period as `saldo_favor`.
+    pub fn sum_aportado(&self) -> Result<u64> {
+        let mut total: u64 = 0;
+        for m in &self.miembros {
+            total = total
+                .checked_add(m.aportado)
+                .ok_or(crate::errors::SolvexError::MathOverflow)?;
+        }
+        Ok(total)
+    }
+
+    /// The pool covers every quota when this period's contributions reach the sum of dues
+    /// (shortfalls are covered by other members' excess). `due` already discounts the
+    /// carried `saldo_favor`, so the carried tokens must not be counted again here.
     pub fn pool_covered(&self) -> Result<bool> {
-        Ok(self.total_aportado >= self.sum_due()?)
+        Ok(self.sum_aportado()? >= self.sum_due()?)
     }
 
     pub fn member_index(&self, wallet: &Pubkey) -> Option<usize> {
@@ -133,5 +146,73 @@ impl Boveda {
             m.aprobo_destinatario = false;
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn miembro(cuota: u64, aportado: u64, deuda: u64, saldo_favor: u64) -> Miembro {
+        Miembro {
+            wallet: Pubkey::new_unique(),
+            cuota,
+            aportado,
+            deuda,
+            saldo_favor,
+            aprobo_destinatario: false,
+            reintegrado: false,
+        }
+    }
+
+    fn boveda(miembros: Vec<Miembro>, total_aportado: u64) -> Boveda {
+        Boveda {
+            creador: Pubkey::new_unique(),
+            id: 1,
+            tipo: TipoBoveda::SolarSplit,
+            estado: EstadoBoveda::Activa,
+            nombre: String::new(),
+            mint: Pubkey::new_unique(),
+            destinatario: Pubkey::new_unique(),
+            monto_meta: 300,
+            vencimiento: 0,
+            dias_gracia: 0,
+            periodo: 30,
+            modo_excedente: ModoExcedente::SaldoFavor,
+            total_aportado,
+            miembros,
+            destinatario_propuesto: None,
+            bump: 255,
+        }
+    }
+
+    #[test]
+    fn carried_credit_is_not_counted_as_this_periods_contribution() {
+        // Period 2: B carries 30 of credit (due 70). A pays 100, B 70, C 70 (30 short):
+        // 240 contributed this period against dues of 270; the vault holds 270 (30 carried).
+        let b = boveda(
+            vec![miembro(100, 100, 0, 0), miembro(100, 70, 0, 30), miembro(100, 70, 0, 0)],
+            270,
+        );
+        assert_eq!(b.sum_due().unwrap(), 270);
+        assert_eq!(b.sum_aportado().unwrap(), 240);
+        // The old rule (total_aportado >= sum_due) would say covered; it is not.
+        assert!(!b.pool_covered().unwrap());
+    }
+
+    #[test]
+    fn pool_is_covered_when_this_periods_contributions_reach_the_dues() {
+        let b = boveda(
+            vec![miembro(100, 100, 0, 0), miembro(100, 70, 0, 30), miembro(100, 100, 0, 0)],
+            300,
+        );
+        assert!(b.pool_covered().unwrap());
+    }
+
+    #[test]
+    fn debt_raises_the_dues_the_pool_must_cover() {
+        let b = boveda(vec![miembro(100, 100, 0, 0), miembro(100, 100, 20, 0)], 200);
+        assert_eq!(b.sum_due().unwrap(), 220);
+        assert!(!b.pool_covered().unwrap());
     }
 }

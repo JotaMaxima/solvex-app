@@ -115,3 +115,28 @@ fn contributions_of_two_members_accumulate() {
     assert_eq!(b.miembros[1].aportado, 150 * USDC);
     assert_eq!(b.total_aportado, 200 * USDC);
 }
+
+#[test]
+fn rejects_a_contribution_that_overflows_the_member_ledger() {
+    let mut f = fixture();
+    let mut b = read_boveda(&f.env, &f.boveda);
+    b.miembros[0].aportado = u64::MAX - 10;
+    write_boveda(&mut f.env, f.boveda, &b);
+    let a = f.a.pubkey();
+    let ix = aportar_ix(&f.env, f.boveda, &a, f.a_ata, 20);
+    assert_err(send(&mut f.env, ix, &[&f.a]), SolvexError::MathOverflow);
+    // The failed transaction rolled the transfer back too.
+    assert_eq!(token_balance(&f.env, &f.a_ata), 500 * USDC);
+    assert_eq!(read_boveda(&f.env, &f.boveda).miembros[0].aportado, u64::MAX - 10);
+}
+
+#[test]
+fn rejects_a_mint_that_is_not_the_vault_mint() {
+    let mut f = fixture();
+    let other = set_other_mint(&mut f.env);
+    let a = f.a.pubkey();
+    let mut ix = aportar_ix(&f.env, f.boveda, &a, f.a_ata, USDC);
+    ix.accounts[2].pubkey = other;
+    let err = send(&mut f.env, ix, &[&f.a]).unwrap_err();
+    assert_eq!(error_code(&err), Some(2001));
+}

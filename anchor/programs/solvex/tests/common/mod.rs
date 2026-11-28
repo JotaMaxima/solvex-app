@@ -59,6 +59,22 @@ pub fn setup() -> Env {
     env
 }
 
+/// Writes a second, unrelated SPL mint (6 decimals) and returns its address.
+pub fn set_other_mint(env: &mut Env) -> Pubkey {
+    let mint = Pubkey::new_unique();
+    let mut data = vec![0u8; anchor_spl::token::spl_token::state::Mint::LEN];
+    anchor_spl::token::spl_token::state::Mint {
+        mint_authority: COption::Some(env.user.pubkey()),
+        supply: 1_000_000_000,
+        decimals: 6,
+        is_initialized: true,
+        freeze_authority: COption::None,
+    }
+    .pack_into_slice(&mut data);
+    set_raw(&mut env.svm, mint, TOKEN_PROGRAM, data);
+    mint
+}
+
 pub fn set_raw(svm: &mut LiteSVM, address: Pubkey, owner: Pubkey, data: Vec<u8>) {
     let lamports = svm.minimum_balance_for_rent_exemption(data.len());
     svm.set_account(
