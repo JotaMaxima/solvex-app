@@ -71,6 +71,13 @@
       "skillPath": "skills/choreograph/SKILL.md",
       "computedHash": "a33a7cf57eacff502f833778eed62244fb5a890bb25124dacde73bcf8716218c"
     },
+    "cinematic-gsap-lenis-motion-system": {
+      "source": "MengTo/Skills",
+      "commit": "059d2d4b20f50db3927977994118244d051afb4b",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/cinematic-gsap-lenis-motion-system/SKILL.md",
+      "computedHash": "fbb714a9d82c6d34bb27f20919773897c73c9ddb3744f032c9ea484ebbfd6102"
+    },
     "colosseum-copilot": {
       "source": "sendaifun/solana-new",
       "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
