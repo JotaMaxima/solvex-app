@@ -6,7 +6,15 @@ Programmable vaults on Solana. A vault holds USDC and releases it **only when a 
 - **SolarVault** — savings goal fed automatically by `repartir_cobro`.
 - **SolarExchange** — cross-border payment escrow; an AI agent picks the route, the payee confirms delivery.
 
-Program id (devnet): `EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W`
+## Devnet deployment
+
+| | |
+| --- | --- |
+| Program id | [`EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W`](https://explorer.solana.com/address/EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W?cluster=devnet) |
+| Deploy transaction | [`2xttKDTv…`](https://explorer.solana.com/tx/2xttKDTvLxwAgu7gDmLQFPwLcSY3JyLy4egeGsAdAvkzqBcS5koBFo38WrqQLpJ1ev8KuqVpYko9vwRcWEaghe6?cluster=devnet) |
+| Upgrade authority | `Q3hqyc93rDXsSMaKV5f2Z6gSde3cuKrP596WJpuPMHy` |
+| IDL (Program Metadata, seed `idl`) | `7G8Eo4WUsxwXFUxmDWxsdmvLLiJmjXLEUfLqW8B3d8LZ` — `anchor idl fetch EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W --provider.cluster devnet` |
+| Source | `feat/onchain` at `e13db5a`, built with `cargo build-sbf --arch v0` (the default Anchor 1.2 build targets an SBPF version Agave 3.1 rejects) |
 
 ## Repository
 
