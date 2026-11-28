@@ -33,6 +33,8 @@ export type CatalogoRutas = {
   version: number;
   simulado: boolean;
   nota: string;
+  /** Simulated FX: micro-USD per 1 unit of each currency, as integer strings (never floats for money). */
+  tasasUsd: Record<string, string>;
   rieles: Riel[];
   rutas: Ruta[];
 };
