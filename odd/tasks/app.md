@@ -49,7 +49,7 @@ Copied verbatim from DOC03-1 (Propuesta) and DOC07-1 (Alcance y Demo).
 | T3 | S25, S26, S29, S30 | inline | done (mock) | `b813e92` config/tx links/policy guard, `a5cec33` components, `3ea243b` mock split on confirm, `9c70c57` Helius + provider, `62211e0` screens; demo flow integration test green |
 | T4 | S30 | delegated (writer, parallel unit: disjoint surface `app/page.tsx`, `app/components/landing/**`) | done | `5b5530f`, copy fix `1590432`; RED "Failed to resolve import ./smooth-scroll" → GREEN 10/10 |
 | T5 | S27 | inline | pending | Waits on program id (Engram `solvex/contract/program-id`); then `NEXT_PUBLIC_SOLVEX_ADAPTER=kit` |
-| T6 | S28 | — | pending | Vercel project + env vars (human). Build compiles all routes but Next 16.4.3 stops the build on a security advisory: bump to 16.4.6 needs a root `package.json` change |
+| T6 | S28 | — | pending | Vercel project + env vars (human). `next build` passes after `next@16.4.6` (`7acfc4d`, chore branch) |
 
 ## Environment
 
@@ -85,3 +85,4 @@ Source of truth: `app/lib/testids.ts` (`TID`). Renaming one breaks `e2e/`. In mo
 - L4 (2026-11-28): User approved "Yes, separate chore PR" for root test tooling. jest-dom pinned to ^7.0.1 (v8 needs vitest 5); jsdom pinned to ^26 (v31 needs Node ≥22.22, CI uses "22"). Node 26 locally shadows jsdom's localStorage; `app/test/setup.ts` adds an in-memory Storage only when missing.
 - L5 (2026-11-28): Screens on the mock adapter. Mock mode wraps the shared mock with `withMockPolicyGuard` (app-only): `ejecutar_ruta` enforces agent + allow-list + max amount; `confirmar_entrega` only by the payee and splits the payment by the payee's rule into destination vaults. Split destinations are `Boveda` addresses (assumption until A documents the `repartir_cobro` remaining-accounts layout). Landing built by a parallel writer; Lenis CSS now imported from `lenis/dist/lenis.css`. Brand doc `app/brand.md` written by hand (`brand-design` skill missing). Checks: 110 tests green, `tsc` clean, lint 0 errors (2 pre-existing warnings). Browser: landing and /split render with no console errors; full click-through not done in the browser (covered by `demo-flow.test.tsx`).
 - L6 (2026-11-28): Next: push `chore/app-testing-library` and `feat/app` (no credentials here), decide on `next@16.4.6`, then T5 when A publishes the program id.
+- L7 (2026-11-28): User approved adding the Next bump to the chore PR. `next` 16.4.3 → 16.4.6 on `chore/app-testing-library` (`7acfc4d`), merged into feat/app (`89195ed`). `npm audit --omit=dev`: 0 vulnerabilities; `next build` passes; 110 tests green.
