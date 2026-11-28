@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "skills": {
+    "apply-grant": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/apply-grant/SKILL.md",
+      "computedHash": "dcafce0b74a09288426f9295e0b88ec43fde5e8712b034f3211adc408314cebd"
+    },
+    "colosseum-copilot": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/colosseum-copilot/SKILL.md",
+      "computedHash": "a6d019b0944a52bd941faa3f85502807c811e963646d5c19349b36898e8c2e98"
+    },
+    "competitive-landscape": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/competitive-landscape/SKILL.md",
+      "computedHash": "11b972243ea5b9e559ba00fe47bb1b1f8111e03fc9b6acd6893763ab06bb4570"
+    },
+    "create-pitch-deck": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/create-pitch-deck/SKILL.md",
+      "computedHash": "490c72c96b76726e47e07a415e14fe599aca1dad0e5b65473dacfd5a0487860a"
+    },
+    "defillama-research": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/defillama-research/SKILL.md",
+      "computedHash": "8138af5bad3f8ddfb92d007839066d9417d7338137ef53dbff51fb3b20f37997"
+    },
+    "deploy-to-mainnet": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/deploy-to-mainnet/SKILL.md",
+      "computedHash": "c5a5632e00e808e33f2e490926a5a1f23e8e34f78a9db81b7a39603564a3f805"
+    },
+    "find-next-crypto-idea": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/find-next-crypto-idea/SKILL.md",
+      "computedHash": "40994d7448264d44ba2a39c1d2b1fe36d0d475f3957dfcff0bf3fbf6c36d0e63"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "commit": "e7fd0e9e52f029fe87729d8185cb8caf7049f678",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f"
+    },
+    "learn": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/learn/SKILL.md",
+      "computedHash": "b916f0d82ae9f5c591a99c519c490bfc3de85ae417ac23c26d9938897d259db0"
+    },
+    "marketing-video": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/marketing-video/SKILL.md",
+      "computedHash": "30e0f7cf44aa84a33333c6312c8abed59d46b31d8cf2ec1b92e72a503e6aa9f8"
+    },
+    "solana-beginner": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/solana-beginner/SKILL.md",
+      "computedHash": "2bb751ddfa23eb9801e80f084fdb740369b029000bb9d522687d7db4428c1f96"
+    },
+    "solana-dev": {
+      "source": "solana-foundation/solana-dev-skill",
+      "commit": "c9da2624cc6baca5c8c2123ea50d92ef19f1c917",
+      "sourceType": "github",
+      "skillPath": "skills/solana-dev/SKILL.md",
+      "computedHash": "0f3eb0a58a81d12e9848dd805f1eaffa2783d14db9430aee571598e4b693fff9"
+    },
+    "submit-to-hackathon": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/submit-to-hackathon/SKILL.md",
+      "computedHash": "9cf34b665c9c3fd3d82f1fbc7fcb29cb87e74e2488f4d55e99f2395654b6653f"
+    },
+    "validate-idea": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/idea/validate-idea/SKILL.md",
+      "computedHash": "cc70620f3f571b822b5c35c8abdeca9b32adcf8d5a82e7b867013a60df09c857"
+    },
+    "video-craft": {
+      "source": "sendaifun/solana-new",
+      "commit": "38a494a21a3b0673e2fd581623a7f80861abd83b",
+      "sourceType": "github",
+      "skillPath": "skills/launch/video-craft/SKILL.md",
+      "computedHash": "e31c6de235169c667eb619a653275fa845d68bf13f16be681047e7962ba24f9e"
+    }
+  }
+}
