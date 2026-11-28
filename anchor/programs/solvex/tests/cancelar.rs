@@ -1,5 +1,7 @@
 //! `cancelar`: any member cancels an incomplete SolarSplit after due date + grace.
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::*;

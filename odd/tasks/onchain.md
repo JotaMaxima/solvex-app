@@ -62,11 +62,11 @@ Copied verbatim from DOC03-1 (Propuesta) and DOC07-1 (Alcance y Demo).
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | S33 a, S36 | delegated (context backstop) | pending | crear_boveda |
-| T2 | S33 b, S36 | delegated | pending | aportar |
-| T3 | S33 c, S36 | delegated | pending | liberar |
-| T4 | S33 d | delegated | pending | reintegrar_excedente |
-| T5 | S33 e, S36 | delegated | pending | cancelar + reembolsar |
+| T1 | S33 a, S36 | delegated (context backstop) | done | crear_boveda: 7e926c5; RED 27/27 failed with 6000, GREEN 27 passed |
+| T2 | S33 b, S36 | delegated | done | aportar: 6d6dc35; RED 7/7 failed, GREEN 7 passed |
+| T3 | S33 c, S36 | delegated | done | liberar: 6659bab; RED 13/14 failed with 6000 (wrong-recipient passes via has_one), GREEN 14 passed |
+| T4 | S33 d | delegated | done | reintegrar_excedente: 6a17290; RED 7/8 failed, GREEN 8 passed |
+| T5 | S33 e, S36 | delegated | done | cancelar + reembolsar: 28fb508; RED 10/10 and 6/6 failed, GREEN 10 + 6 passed |
 | T6 | S39 | inline | blocked (D6) | devnet deploy + program id |
 | T7 | S34 f, S36 | delegated | pending | proponer/aprobar_destinatario |
 | T8 | S34 g | delegated | pending | crear_regla, repartir_cobro |

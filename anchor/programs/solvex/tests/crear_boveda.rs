@@ -1,5 +1,7 @@
 //! `crear_boveda`: happy paths per vault type and one test per `require!`.
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::*;

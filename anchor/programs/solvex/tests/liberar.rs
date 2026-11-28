@@ -1,5 +1,7 @@
 //! `liberar`: permissionless, idempotent release with period accounting (D1-D4).
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::*;

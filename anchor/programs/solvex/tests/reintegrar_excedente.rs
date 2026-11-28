@@ -1,5 +1,7 @@
 //! `reintegrar_excedente`: returns each member what they put on top of their dues.
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::*;

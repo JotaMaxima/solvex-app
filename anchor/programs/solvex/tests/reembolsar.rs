@@ -1,5 +1,7 @@
 //! `reembolsar`: on a cancelled vault each member recovers exactly what they put in.
 
+#![allow(clippy::result_large_err)]
+
 mod common;
 
 use common::*;

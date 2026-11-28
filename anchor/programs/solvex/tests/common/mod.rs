@@ -1,5 +1,5 @@
 //! Shared LiteSVM harness: real mint, real ATAs with balances, signed sends, clock control.
-#![allow(dead_code)]
+#![allow(dead_code, clippy::result_large_err)]
 
 use anchor_lang::{AccountDeserialize, AccountSerialize, InstructionData, Space, ToAccountMetas};
 use litesvm::{types::FailedTransactionMetadata, LiteSVM};
