@@ -9,10 +9,8 @@
 
 mod common;
 
-use anchor_lang::Space;
 use common::*;
-use litesvm::LiteSVM;
-use solana_sdk::{pubkey::Pubkey, signer::Signer, instruction::Instruction, signature::Keypair};
+use solana_sdk::{instruction::Instruction, signature::Keypair, signer::Signer};
 
 fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
     match send(env, ix, extra) {
@@ -49,23 +47,3 @@ fn repartir_cobro_returns_not_implemented() {
 // ---------------------------------------------------------------------------
 // Acuerdo (SolarExchange)
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Account sizes (rent table in the README is derived from these)
-// ---------------------------------------------------------------------------
-
-#[test]
-fn account_sizes_are_known() {
-    let sizes = [
-        ("Boveda", 8 + Boveda::INIT_SPACE),
-        ("ReglaReparto", 8 + ReglaReparto::INIT_SPACE),
-        ("Acuerdo", 8 + Acuerdo::INIT_SPACE),
-        ("Politica", 8 + Politica::INIT_SPACE),
-    ];
-    let svm = LiteSVM::new();
-    for (name, size) in sizes {
-        let rent = svm.minimum_balance_for_rent_exemption(size);
-        println!("{name}: {size} bytes, rent {rent} lamports");
-        assert!(size <= 10_240, "{name} exceeds the max size of a single CPI allocation");
-    }
-}

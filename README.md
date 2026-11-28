@@ -36,17 +36,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for owners, branches and the IDL rule.
 
 ## Rent
 
-Sizes are measured by `account_sizes_are_known` in `anchor/programs/solvex/tests/contract_smoke.rs`
-(8-byte discriminator included). Rent is `Rent::minimum_balance(size)` and is returned in full on close.
+Sizes and rent are measured by `measures_every_account_size_and_rent` in
+`anchor/programs/solvex/tests/rent.rs` (run `cargo test --test rent -- --nocapture` from `anchor/`).
+Sizes include the 8-byte Anchor discriminator. Rent is `minimum_balance_for_rent_exemption(size)` as
+computed by LiteSVM's default `Rent`, and it is returned in full when the account is closed. The
+cluster's own rent parameters are authoritative on devnet/mainnet, so re-run the test after a
+LiteSVM/Solana upgrade.
 
 | Account | Size | Rent (lamports) | Paid by | Closed by, refunded to |
 | --- | --- | --- | --- | --- |
 | `Boveda` (10 members) | 883 B | 5,135,880 (~0.0051 SOL) | creator | `cerrar_boveda`, creator |
-| Vault USDC ATA | 165 B | 2,039,280 (~0.0020 SOL) | creator | `cerrar_boveda`, creator |
-| `Politica` | 213 B | 1,732,280 (~0.0017 SOL) | creator | `cerrar_boveda`, creator |
+| Vault USDC ATA | 165 B | 1,488,440 (~0.0015 SOL) | creator | `cerrar_boveda`, creator |
+| `Politica` (4 destinations) | 213 B | 1,732,280 (~0.0017 SOL) | creator | `cerrar_boveda`, creator |
 | `ReglaReparto` (4 destinations) | 213 B | 1,732,280 (~0.0017 SOL) | rule owner | `cerrar_regla`, owner |
 | `Acuerdo` | 255 B | 1,945,640 (~0.0019 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
-| Escrow USDC ATA | 165 B | 2,039,280 (~0.0020 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
+| Escrow USDC ATA | 165 B | 1,488,440 (~0.0015 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
 
 ## Quick start
 
