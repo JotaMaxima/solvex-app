@@ -1,0 +1,24 @@
+{
+  "name": "@solvex/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end demo checks (Playwright) and devnet seed. Standalone package: not an npm workspace.",
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "seed": "vite-node scripts/seed.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3",
+    "vite-node": "^3.2.4"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.12.2",
+    "@solana-program/token": "^0.14.0",
+    "@solana/kit": "^6.10.0"
+  }
+}
