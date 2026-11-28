@@ -24,7 +24,7 @@ Objective: leave the monorepo structure and the frozen on-chain CONTRACT ready s
 | T3 | S3 | inline | done | `cargo test`: 19 passed (18 smoke + account sizes) |
 | T4 | S4, S5 | inline | done | IDL committed at `anchor/idl/solvex.json`; Codama -> `app/generated/solvex` (deterministic re-run); app vitest 10 passed; backend 2, agent 3 passed |
 | T5 | S6, S7, S8 | inline | done | `.github/workflows/ci.yml` (3 jobs); CONTRIBUTING.md; onchain/app/backend ODD docs, 74 quoted specs verified verbatim against DOC03/DOC07/DOC08 |
-| T6 | S9, S10 | inline | in progress | |
+| T6 | S9, S10 | inline | done | scaffold commit `90a4d0e` pushed; CI run 46178045480: anchor, app, backend-agent all success; branches `feat/onchain`, `feat/app`, `feat/backend` created from the close-out commit on main; Engram `solvex/contract/v1` saved |
 
 ## Log
 
