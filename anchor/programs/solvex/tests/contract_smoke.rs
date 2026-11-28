@@ -66,21 +66,6 @@ fn cerrar_boveda_returns_not_implemented() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn crear_regla_returns_not_implemented() {
-    let mut env = setup();
-    let owner = env.user.pubkey();
-    let accounts = accounts::CrearRegla {
-        owner,
-        regla: regla_pda(&owner).0,
-        mint: env.mint,
-        system_program: SYSTEM_PROGRAM,
-    };
-    let destinos = vec![DestinoReparto { destino: Pubkey::new_unique(), bps: 10_000 }];
-    let ix = ix(accounts, instruction::CrearRegla { destinos });
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
 fn repartir_cobro_returns_not_implemented() {
     let mut env = setup();
     let owner = env.user.pubkey();

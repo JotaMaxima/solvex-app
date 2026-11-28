@@ -433,3 +433,63 @@ pub fn aprobar_ix(boveda: Pubkey, miembro: &Pubkey) -> Instruction {
         instruction::AprobarDestinatario {},
     )
 }
+
+pub fn crear_regla_ix(env: &Env, owner: Pubkey, destinos: Vec<DestinoReparto>) -> Instruction {
+    ix(
+        accounts::CrearRegla {
+            owner,
+            regla: regla_pda(&owner).0,
+            mint: env.mint,
+            system_program: SYSTEM_PROGRAM,
+        },
+        instruction::CrearRegla { destinos },
+    )
+}
+
+pub fn read_regla(env: &Env, address: &Pubkey) -> ReglaReparto {
+    let acc = env.svm.get_account(address).expect("regla missing");
+    ReglaReparto::try_deserialize(&mut acc.data.as_slice()).unwrap()
+}
+
+/// Stores `owner`'s `ReglaReparto` with the given destinations.
+pub fn seed_regla(env: &mut Env, owner: Pubkey, destinos: Vec<DestinoReparto>) -> Pubkey {
+    let (address, bump) = regla_pda(&owner);
+    let regla = ReglaReparto { owner, mint: env.mint, destinos, bump };
+    set_program_account(env, address, &regla);
+    address
+}
+
+pub fn repartir_ix(
+    env: &Env,
+    owner: Pubkey,
+    regla: Pubkey,
+    owner_ata: Pubkey,
+    monto: u64,
+    remaining: Vec<anchor_lang::prelude::AccountMeta>,
+) -> Instruction {
+    let mut i = ix(
+        accounts::RepartirCobro {
+            owner,
+            regla,
+            mint: env.mint,
+            owner_ata,
+            token_program: TOKEN_PROGRAM,
+        },
+        instruction::RepartirCobro { monto },
+    );
+    i.accounts.extend(remaining);
+    i
+}
+
+/// `[Boveda, ATA]` pairs for `repartir_cobro` / `confirmar_entrega`, both writable.
+pub fn split_remaining(env: &Env, bovedas: &[Pubkey]) -> Vec<anchor_lang::prelude::AccountMeta> {
+    bovedas
+        .iter()
+        .flat_map(|b| {
+            [
+                anchor_lang::prelude::AccountMeta::new(*b, false),
+                anchor_lang::prelude::AccountMeta::new(ata(b, &env.mint), false),
+            ]
+        })
+        .collect()
+}
