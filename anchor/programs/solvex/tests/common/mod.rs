@@ -493,3 +493,17 @@ pub fn split_remaining(env: &Env, bovedas: &[Pubkey]) -> Vec<anchor_lang::prelud
         })
         .collect()
 }
+
+pub fn retirar_ix(env: &Env, boveda: Pubkey, creador: Pubkey, creador_ata: Pubkey, monto: u64) -> Instruction {
+    ix(
+        accounts::Retirar {
+            creador,
+            boveda,
+            mint: env.mint,
+            boveda_ata: ata(&boveda, &env.mint),
+            creador_ata,
+            token_program: TOKEN_PROGRAM,
+        },
+        instruction::Retirar { monto },
+    )
+}

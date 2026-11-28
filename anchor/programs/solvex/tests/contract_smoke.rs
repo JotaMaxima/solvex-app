@@ -26,24 +26,6 @@ fn assert_not_implemented(env: &mut Env, ix: Instruction, extra: &[&Keypair]) {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn retirar_returns_not_implemented() {
-    let mut env = setup();
-    let creador = env.user.pubkey();
-    let boveda = set_boveda(&mut env, creador, creador);
-    let creador_ata = set_ata(&mut env, creador, 0);
-    let accounts = accounts::Retirar {
-        creador,
-        boveda,
-        mint: env.mint,
-        boveda_ata: ata(&boveda, &env.mint),
-        creador_ata,
-        token_program: TOKEN_PROGRAM,
-    };
-    let ix = ix(accounts, instruction::Retirar { monto: 1 });
-    assert_not_implemented(&mut env, ix, &[]);
-}
-
-#[test]
 fn cerrar_boveda_returns_not_implemented() {
     let mut env = setup();
     let creador = env.user.pubkey();
