@@ -5,7 +5,7 @@ use crate::{
     constants::*,
     errors::SolvexError,
     state::*,
-    utils::{close_escrow, transfer_from_escrow},
+    utils::{close_escrow, distribute_split, transfer_from_escrow},
 };
 
 /// Only the payee (`acuerdo.cobrador`), before `acuerdo.plazo`.
@@ -64,7 +64,7 @@ pub struct ConfirmarEntrega<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(ctx: Context<ConfirmarEntrega>) -> Result<()> {
+pub fn handler<'info>(ctx: Context<'info, ConfirmarEntrega<'info>>) -> Result<()> {
     let acuerdo = &ctx.accounts.acuerdo;
     require_keys_eq!(ctx.accounts.cobrador.key(), acuerdo.cobrador, SolvexError::Unauthorized);
     require!(acuerdo.estado == EstadoAcuerdo::RutaRegistrada, SolvexError::RouteNotRegistered);
@@ -73,12 +73,28 @@ pub fn handler(ctx: Context<ConfirmarEntrega>) -> Result<()> {
         acuerdo.destino == Some(ctx.accounts.destino.key()),
         SolvexError::DestinationMismatch
     );
-    // Splitting through the payee's `ReglaReparto` needs `remaining_accounts` and a lifetime
-    // change in lib.rs (outside this writer's surface): pending, see odd/tasks/onchain.md.
-    require!(ctx.accounts.regla.is_none(), SolvexError::NotImplemented);
 
     let monto = ctx.accounts.escrow_ata.amount;
-    if monto > 0 {
+    if let Some(regla) = ctx.accounts.regla.as_ref() {
+        // The payee's rule takes the whole escrow instead of the registered destination
+        // (which is still validated above). Same split as `repartir_cobro`.
+        let id = acuerdo.id.to_le_bytes();
+        let bump = [acuerdo.bump];
+        let seeds: &[&[u8]] = &[ACUERDO_SEED, acuerdo.pagador.as_ref(), &id, &bump];
+        if monto > 0 {
+            distribute_split(
+                regla,
+                &ctx.accounts.cobrador.key(),
+                ctx.remaining_accounts,
+                monto,
+                &ctx.accounts.escrow_ata.to_account_info(),
+                &acuerdo.to_account_info(),
+                &[seeds],
+                &ctx.accounts.mint,
+                &ctx.accounts.token_program,
+            )?;
+        }
+    } else if monto > 0 {
         transfer_from_escrow(
             acuerdo,
             &ctx.accounts.escrow_ata,

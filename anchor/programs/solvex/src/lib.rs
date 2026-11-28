@@ -77,7 +77,7 @@ pub mod solvex {
         instructions::crear_regla::handler(ctx, destinos)
     }
 
-    pub fn repartir_cobro(ctx: Context<RepartirCobro>, monto: u64) -> Result<()> {
+    pub fn repartir_cobro<'info>(ctx: Context<'info, RepartirCobro<'info>>, monto: u64) -> Result<()> {
         instructions::repartir_cobro::handler(ctx, monto)
     }
 
@@ -99,7 +99,7 @@ pub mod solvex {
         instructions::ejecutar_ruta::handler(ctx, ruta_id, destino)
     }
 
-    pub fn confirmar_entrega(ctx: Context<ConfirmarEntrega>) -> Result<()> {
+    pub fn confirmar_entrega<'info>(ctx: Context<'info, ConfirmarEntrega<'info>>) -> Result<()> {
         instructions::confirmar_entrega::handler(ctx)
     }
 
