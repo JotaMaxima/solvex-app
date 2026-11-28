@@ -68,12 +68,12 @@ Copied verbatim from DOC03-1 (Propuesta) and DOC07-1 (Alcance y Demo).
 | T4 | S33 d | delegated | done | reintegrar_excedente: 6a17290; RED 7/8 failed, GREEN 8 passed |
 | T5 | S33 e, S36 | delegated | done | cancelar + reembolsar: 28fb508; RED 10/10 and 6/6 failed, GREEN 10 + 6 passed |
 | T6 | S39 | inline | blocked (D6) | devnet deploy + program id |
-| T7 | S34 f, S36 | delegated | pending | proponer/aprobar_destinatario |
-| T8 | S34 g | delegated | pending | crear_regla, repartir_cobro |
-| T9 | S34 h | delegated | pending | retirar |
-| T10 | S35 i, S36 | delegated | pending | acuerdo flow |
-| T11 | S35 j | delegated | pending | cerrar_boveda, cerrar_regla |
-| T12 | S37, S4 | delegated | pending | rent test + README |
+| T7 | S34 f, S36 | delegated | done | proponer/aprobar_destinatario: d229106; RED 13/13 failed with 6000, GREEN 5 + 8 passed |
+| T8 | S34 g | delegated | partial | crear_regla: 956a4c2 (RED 11/11, GREEN 11). repartir_cobro blocked: `remaining_accounts` needs `Context<'info, X<'info>>` in lib.rs (outside writer surface); parked draft + 16 tests ready |
+| T9 | S34 h | delegated | done | retirar: a9aabe2; RED 7/8 failed (attack passes via seeds), GREEN 8 passed |
+| T10 | S35 i, S36 | delegated | partial | acuerdo flow: b7877e9; RED 33/37 failed (4 pass via frozen constraints), GREEN 37 passed. confirmar_entrega with `regla` present returns NotImplemented (split pending T8 lib.rs change) |
+| T11 | S35 j | delegated | done | cerrar_boveda + cerrar_regla: aaa53ff; RED 4/6 failed, GREEN 6 passed. Dust-sweep not possible: CerrarBoveda has no creador ATA (contract) |
+| T12 | S37, S4 | delegated | done | rent test + README: see test(onchain) commit; 6 accounts measured |
 | T13 | S2, S39 | inline | blocked (D6) | final deploy, IDL, solana-verify |
 
 ## Log
