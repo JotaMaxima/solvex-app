@@ -18,6 +18,7 @@ pub struct CerrarRegla<'info> {
     pub regla: Box<Account<'info, ReglaReparto>>,
 }
 
-pub fn handler(_ctx: Context<CerrarRegla>) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<CerrarRegla>) -> Result<()> {
+    require_keys_eq!(ctx.accounts.owner.key(), ctx.accounts.regla.owner, SolvexError::Unauthorized);
+    Ok(())
 }

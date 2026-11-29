@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
+use anchor_spl::token_interface::{transfer_checked, Mint, TokenAccount, TokenInterface, TransferChecked};
 
 use crate::{constants::*, errors::SolvexError, state::*};
 
@@ -37,6 +37,35 @@ pub struct Aportar<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn handler(_ctx: Context<Aportar>, _monto: u64) -> Result<()> {
-    err!(SolvexError::NotImplemented)
+pub fn handler(ctx: Context<Aportar>, monto: u64) -> Result<()> {
+    require!(monto > 0, SolvexError::InvalidAmount);
+
+    let boveda = &mut ctx.accounts.boveda;
+    require!(boveda.estado == EstadoBoveda::Activa, SolvexError::VaultNotActive);
+    require!(boveda.tipo != TipoBoveda::SolarExchange, SolvexError::InvalidVaultType);
+    let idx = boveda
+        .member_index(&ctx.accounts.miembro.key())
+        .ok_or(SolvexError::NotAMember)?;
+
+    transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferChecked {
+                from: ctx.accounts.miembro_ata.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+                to: ctx.accounts.boveda_ata.to_account_info(),
+                authority: ctx.accounts.miembro.to_account_info(),
+            },
+        ),
+        monto,
+        ctx.accounts.mint.decimals,
+    )?;
+
+    let miembro = &mut boveda.miembros[idx];
+    miembro.aportado = miembro.aportado.checked_add(monto).ok_or(SolvexError::MathOverflow)?;
+    boveda.total_aportado = boveda
+        .total_aportado
+        .checked_add(monto)
+        .ok_or(SolvexError::MathOverflow)?;
+    Ok(())
 }
