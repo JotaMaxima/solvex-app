@@ -17,7 +17,7 @@ const DEMO: CreateGroupInput = {
   recipient: PERSONAS.propietario.address,
   dueInMinutes: "2",
   graceDays: "3",
-  surplusMode: "refund",
+  repeatDays: "",
   members: [
     { wallet: PERSONAS.lucia.address, quota: "100" },
     { wallet: PERSONAS.martin.address, quota: "100" },

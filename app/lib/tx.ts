@@ -11,6 +11,9 @@ import {
 import { getExplorerUrl } from "./explorer";
 import type { ClusterMoniker } from "./solana-client";
 
+/** Anchor `ConstraintHasOne`: a `has_one` account (agent, payee, owner) did not match. */
+export const ANCHOR_CONSTRAINT_HAS_ONE = 2001;
+
 export type TxLink = {
   signature: string;
   simulated: boolean;
@@ -31,6 +34,11 @@ export function getTxLink(signature: string, cluster: ClusterMoniker): TxLink {
 // Readable names for the codes the demo can hit. Codama's own messages are
 // stripped from production bundles, so the UI keeps its own copy.
 const KNOWN_ERRORS: Record<number, { name: string; message: string }> = {
+  [ANCHOR_CONSTRAINT_HAS_ONE]: {
+    name: "ConstraintHasOne",
+    message:
+      "This wallet does not have the role this action needs (for example, only the payee can confirm).",
+  },
   [SOLVEX_ERROR__NOT_IMPLEMENTED]: {
     name: "NotImplemented",
     message: "This instruction is not live on devnet yet.",

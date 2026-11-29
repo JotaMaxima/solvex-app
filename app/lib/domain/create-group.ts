@@ -9,7 +9,8 @@ export type CreateGroupInput = {
   recipient: string;
   dueInMinutes: string;
   graceDays: string;
-  surplusMode: "refund" | "credit";
+  /** Empty or "0" = one-time group. Otherwise the group repeats every N days. */
+  repeatDays: string;
   members: { wallet: string; quota: string }[];
 };
 
@@ -18,6 +19,7 @@ export type CreateGroupResult =
   | { ok: false; errors: Record<string, string> };
 
 const WHOLE = /^\d+$/;
+const SECONDS_PER_DAY = 86_400n;
 
 /** Turns the SolarSplit form into `crear_boveda` params. The target is the sum of quotas. */
 export function buildCreateGroupParams(
@@ -43,6 +45,11 @@ export function buildCreateGroupParams(
   const grace = input.graceDays.trim();
   if (!WHOLE.test(grace) || Number(grace) > 255) {
     errors.graceDays = "Grace days must be a whole number from 0.";
+  }
+
+  const repeat = input.repeatDays.trim() || "0";
+  if (!WHOLE.test(repeat) || Number(repeat) > 3650) {
+    errors.repeatDays = "Repeat must be a whole number of days.";
   }
 
   if (input.members.length === 0) errors.members = "Add at least one member.";
@@ -82,11 +89,11 @@ export function buildCreateGroupParams(
       montoMeta: miembros.reduce((sum, m) => sum + m.cuota, 0n),
       vencimiento: ctx.now + BigInt(minutes) * 60n,
       diasGracia: Number(grace),
-      periodo: 0n,
+      periodo: BigInt(repeat) * SECONDS_PER_DAY,
+      // The program couples them (D4): one-time groups refund surplus,
+      // repeating groups keep it as credit for the next period.
       modoExcedente:
-        input.surplusMode === "credit"
-          ? ModoExcedente.SaldoFavor
-          : ModoExcedente.Reintegrar,
+        repeat === "0" ? ModoExcedente.Reintegrar : ModoExcedente.SaldoFavor,
       miembros,
     },
   };

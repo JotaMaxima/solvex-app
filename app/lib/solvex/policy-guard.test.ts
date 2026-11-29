@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   SOLVEX_ERROR__DESTINATION_NOT_ALLOWED,
-  SOLVEX_ERROR__UNAUTHORIZED,
   TipoBoveda,
   ModoExcedente,
 } from "../../generated/solvex";
-import { ProgramRuleError } from "../tx";
+import { ANCHOR_CONSTRAINT_HAS_ONE, ProgramRuleError } from "../tx";
 import { createMockSolvexClient, createMockStore } from "./mock-client";
 import { withMockPolicyGuard } from "./policy-guard";
 import { PERSONAS } from "./personas";
@@ -85,7 +84,7 @@ describe("mock confirm delivery applies the payee's split rule", () => {
     await expect(
       as(agente).confirmarEntrega({ acuerdo })
     ).rejects.toMatchObject({
-      code: SOLVEX_ERROR__UNAUTHORIZED,
+      code: ANCHOR_CONSTRAINT_HAS_ONE,
     });
   });
 });
@@ -123,6 +122,6 @@ describe("mock policy guard (mirrors the program's Politica checks)", () => {
         rutaId: "x",
         destino: lucia.address,
       })
-    ).rejects.toMatchObject({ code: SOLVEX_ERROR__UNAUTHORIZED });
+    ).rejects.toMatchObject({ code: ANCHOR_CONSTRAINT_HAS_ONE });
   });
 });

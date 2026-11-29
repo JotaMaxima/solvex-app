@@ -3,7 +3,12 @@
 // run it with `bash app/test/localnet/run.sh`.
 import type { Address } from "@solana/kit";
 import { beforeAll, describe, expect, it } from "vitest";
-import { EstadoAcuerdo, EstadoBoveda, ModoExcedente, TipoBoveda } from "../../generated/solvex";
+import {
+  EstadoAcuerdo,
+  EstadoBoveda,
+  ModoExcedente,
+  TipoBoveda,
+} from "../../generated/solvex";
 import {
   balanceOf,
   expectProgramError,
@@ -15,7 +20,9 @@ import {
   type Localnet,
 } from "../../test/localnet/helpers";
 
-const RPC = process.env.SOLVEX_LOCALNET_RPC;
+// Local validator (app/test/localnet/run.sh) or devnet (app/test/devnet/run.sh).
+const RPC =
+  process.env.SOLVEX_INTEGRATION_RPC ?? process.env.SOLVEX_LOCALNET_RPC;
 
 // Program error codes (anchor/programs/solvex/src/errors.rs) and Anchor's ConstraintHasOne.
 const NOT_A_MEMBER = 6016;
@@ -23,11 +30,14 @@ const RELEASE_CONDITIONS_NOT_MET = 6019;
 const DESTINATION_NOT_ALLOWED = 6034;
 const CONSTRAINT_HAS_ONE = 2001;
 
-describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
+describe.skipIf(!RPC)("createKitSolvexClient against the real program", () => {
   let net: Localnet;
 
   beforeAll(async () => {
-    net = await setupLocalnet(RPC!, process.env.SOLVEX_LOCALNET_MINT as Address | undefined);
+    net = await setupLocalnet(
+      RPC!,
+      process.env.SOLVEX_LOCALNET_MINT as Address | undefined
+    );
   }, 60_000);
 
   it("SolarSplit 'Depto 3B': parts, overpayment, liberar and reintegrar_excedente", async () => {
@@ -49,7 +59,10 @@ describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
       diasGracia: 3,
       periodo: 0n,
       modoExcedente: ModoExcedente.Reintegrar,
-      miembros: [ana, beto, caro].map((m) => ({ wallet: m.address, cuota: usdc(100) })),
+      miembros: [ana, beto, caro].map((m) => ({
+        wallet: m.address,
+        cuota: usdc(100),
+      })),
     });
 
     const created = await ana.client.getBoveda(boveda);
@@ -64,19 +77,29 @@ describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
 
     const funded = await ana.client.getBoveda(boveda);
     expect(funded?.data.totalAportado).toBe(usdc(320));
-    expect(funded?.data.miembros.find((m) => m.wallet === caro.address)?.aportado).toBe(usdc(120));
+    expect(
+      funded?.data.miembros.find((m) => m.wallet === caro.address)?.aportado
+    ).toBe(usdc(120));
     expect(await balanceOf(net, boveda)).toBe(usdc(320));
 
     // Negative paths.
-    await expectProgramError(outsider.client.aportar({ boveda, monto: usdc(10) }), NOT_A_MEMBER);
-    await expectProgramError(beto.client.liberar({ boveda }), RELEASE_CONDITIONS_NOT_MET);
+    await expectProgramError(
+      outsider.client.aportar({ boveda, monto: usdc(10) }),
+      NOT_A_MEMBER
+    );
+    await expectProgramError(
+      beto.client.liberar({ boveda }),
+      RELEASE_CONDITIONS_NOT_MET
+    );
 
     await waitForChainTime(net, vencimiento + 1n);
     await beto.client.liberar({ boveda });
 
     expect(await balanceOf(net, landlord.address)).toBe(usdc(300));
     expect(await balanceOf(net, boveda)).toBe(usdc(20));
-    expect((await ana.client.getBoveda(boveda))?.data.estado).toBe(EstadoBoveda.Liberada);
+    expect((await ana.client.getBoveda(boveda))?.data.estado).toBe(
+      EstadoBoveda.Liberada
+    );
 
     const caroBefore = await balanceOf(net, caro.address);
     await ana.client.reintegrarExcedente({ boveda, miembro: caro.address });
@@ -169,27 +192,46 @@ describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
 
     // Only the agent may register a route, and only to an allowed destination.
     await expectProgramError(
-      payer.client.ejecutarRuta({ acuerdo, rutaId: "sepa", destino: lucia.address }),
-      CONSTRAINT_HAS_ONE,
+      payer.client.ejecutarRuta({
+        acuerdo,
+        rutaId: "sepa",
+        destino: lucia.address,
+      }),
+      CONSTRAINT_HAS_ONE
     );
     await expectProgramError(
-      agent.client.ejecutarRuta({ acuerdo, rutaId: "send-all", destino: attacker.address }),
-      DESTINATION_NOT_ALLOWED,
+      agent.client.ejecutarRuta({
+        acuerdo,
+        rutaId: "send-all",
+        destino: attacker.address,
+      }),
+      DESTINATION_NOT_ALLOWED
     );
-    await agent.client.ejecutarRuta({ acuerdo, rutaId: "eurc-sepa-usdc", destino: lucia.address });
+    await agent.client.ejecutarRuta({
+      acuerdo,
+      rutaId: "eurc-sepa-usdc",
+      destino: lucia.address,
+    });
     const routed = await lucia.client.getAcuerdo(acuerdo);
     expect(routed?.data.estado).toBe(EstadoAcuerdo.RutaRegistrada);
     expect(await balanceOf(net, acuerdo)).toBe(usdc(300));
 
     // Only the payee confirms; the escrow goes through the split rule in one transaction.
-    await expectProgramError(payer.client.confirmarEntrega({ acuerdo }), CONSTRAINT_HAS_ONE);
+    await expectProgramError(
+      payer.client.confirmarEntrega({ acuerdo }),
+      CONSTRAINT_HAS_ONE
+    );
     await lucia.client.confirmarEntrega({ acuerdo });
 
     expect(await balanceOf(net, pool)).toBe(usdc(180));
     expect(await balanceOf(net, goal)).toBe(usdc(120));
     expect(await balanceOf(net, lucia.address)).toBe(0n);
-    expect((await lucia.client.getBoveda(pool))?.data.totalAportado).toBe(usdc(180));
-    expect((await lucia.client.getBoveda(goal))?.data.totalAportado).toBe(usdc(120));
+    expect((await lucia.client.getBoveda(pool))?.data.totalAportado).toBe(
+      usdc(180)
+    );
+    expect((await lucia.client.getBoveda(goal))?.data.totalAportado).toBe(
+      usdc(120)
+    );
     expect(await lucia.client.getAcuerdo(acuerdo)).toBeNull();
 
     // The agreement is closed: no refund is possible any more.
@@ -198,7 +240,10 @@ describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
   }, 120_000);
 
   it("repartir_cobro splits the owner's balance across her vaults without extra accounts", async () => {
-    const [lucia, landlord] = await Promise.all([newWallet(net, usdc(100)), newWallet(net)]);
+    const [lucia, landlord] = await Promise.all([
+      newWallet(net, usdc(100)),
+      newWallet(net),
+    ]);
     const idBase = BigInt(Date.now()) + 100n;
     const later = nowSeconds() + 3600n;
     const base = {
@@ -237,6 +282,8 @@ describe.skipIf(!RPC)("createKitSolvexClient on a local validator", () => {
     expect(await balanceOf(net, pool)).toBe(usdc(70));
     expect(await balanceOf(net, goal)).toBe(usdc(30));
     expect(await balanceOf(net, lucia.address)).toBe(0n);
-    expect((await lucia.client.getBoveda(goal))?.data.totalAportado).toBe(usdc(30));
+    expect((await lucia.client.getBoveda(goal))?.data.totalAportado).toBe(
+      usdc(30)
+    );
   }, 60_000);
 });
