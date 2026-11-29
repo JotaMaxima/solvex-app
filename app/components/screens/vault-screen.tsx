@@ -53,7 +53,6 @@ export function VaultScreen() {
   const destinations = [
     ...groups.map((g) => ({ label: `${g.label} pool`, address: g.address })),
     ...goals.map((g) => ({ label: `${g.label} goal`, address: g.address })),
-    ...(actor ? [{ label: "My wallet", address: actor }] : []),
   ].slice(0, 6);
 
   return (

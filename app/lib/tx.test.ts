@@ -40,6 +40,18 @@ describe("transaction errors", () => {
     expect(describeTxError(err).name).toBe("DestinationNotAllowed");
   });
 
+  it("explains Anchor's has_one rejection (wrong signer for the role)", () => {
+    const err = Object.assign(new Error("custom program error"), {
+      context: { code: 2001 },
+    });
+    expect(describeTxError(err)).toEqual({
+      code: 2001,
+      name: "ConstraintHasOne",
+      message:
+        "This wallet does not have the role this action needs (for example, only the payee can confirm).",
+    });
+  });
+
   it("falls back to the plain message for other errors", () => {
     expect(describeTxError(new Error("User rejected the request"))).toEqual({
       code: null,

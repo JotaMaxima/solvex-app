@@ -12,6 +12,7 @@ import { ClusterProvider } from "../cluster-context";
 import { ExchangeScreen } from "./exchange-screen";
 import { GroupScreen } from "./group-screen";
 import { SplitScreen } from "./split-screen";
+import { VaultScreen } from "./vault-screen";
 
 function Providers({ children }: { children: ReactNode }) {
   return (
@@ -133,5 +134,17 @@ describe("demo flow on the mock adapter", () => {
         .getAllByTestId(TID.txSignature)
         .some((el) => el.getAttribute("data-action") === "confirmar_entrega")
     ).toBe(true);
+  });
+
+  it("offers only vaults as split destinations (the program rejects plain wallets)", async () => {
+    const user = userEvent.setup();
+    render(<VaultScreen />, { wrapper: Providers });
+    await user.type(screen.getByTestId(TID.goalName), "Notebook");
+    await user.type(screen.getByTestId(TID.goalTarget), "900");
+    await user.type(screen.getByTestId(TID.goalDueDate), "2099-03-31");
+    await user.click(screen.getByTestId(TID.goalSubmit));
+    await screen.findByTestId(TID.splitRuleForm);
+    expect(screen.getByLabelText("Notebook goal (%)")).toBeInTheDocument();
+    expect(screen.queryByLabelText("My wallet (%)")).not.toBeInTheDocument();
   });
 });

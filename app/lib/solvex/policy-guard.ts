@@ -1,10 +1,9 @@
 import {
   SOLVEX_ERROR__AMOUNT_EXCEEDS_LIMIT,
   SOLVEX_ERROR__DESTINATION_NOT_ALLOWED,
-  SOLVEX_ERROR__UNAUTHORIZED,
 } from "../../generated/solvex";
 import { previewSplit } from "../domain/split";
-import { ProgramRuleError } from "../tx";
+import { ANCHOR_CONSTRAINT_HAS_ONE, ProgramRuleError } from "../tx";
 import type { MockSolvexStore } from "./mock-client";
 import type { SolvexClient } from "./types";
 
@@ -28,7 +27,7 @@ export function withMockPolicyGuard(
         : undefined;
       if (acuerdo && politica) {
         if (client.signerAddress !== politica.agente) {
-          throw new ProgramRuleError(SOLVEX_ERROR__UNAUTHORIZED);
+          throw new ProgramRuleError(ANCHOR_CONSTRAINT_HAS_ONE);
         }
         if (!politica.destinosPermitidos.includes(params.destino)) {
           throw new ProgramRuleError(SOLVEX_ERROR__DESTINATION_NOT_ALLOWED);
@@ -42,7 +41,7 @@ export function withMockPolicyGuard(
     async confirmarEntrega(params) {
       const acuerdo = store.acuerdos.get(params.acuerdo);
       if (acuerdo && client.signerAddress !== acuerdo.cobrador) {
-        throw new ProgramRuleError(SOLVEX_ERROR__UNAUTHORIZED);
+        throw new ProgramRuleError(ANCHOR_CONSTRAINT_HAS_ONE);
       }
       const result = await client.confirmarEntrega(params);
       const regla = acuerdo ? await client.getRegla(acuerdo.cobrador) : null;

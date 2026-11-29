@@ -17,6 +17,7 @@ export const TID = {
   createGroupDueMinutes: "create-group-due-minutes",
   createGroupGraceDays: "create-group-grace-days",
   createGroupSurplusMode: "create-group-surplus-mode",
+  createGroupRepeatDays: "create-group-repeat-days",
   createGroupMemberWallet: (i: number) => `create-group-member-wallet-${i}`,
   createGroupMemberQuota: (i: number) => `create-group-member-quota-${i}`,
   createGroupAddMember: "create-group-add-member",

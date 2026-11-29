@@ -16,7 +16,7 @@ const EMPTY: CreateGroupInput = {
   recipient: "",
   dueInMinutes: "2",
   graceDays: "3",
-  surplusMode: "refund",
+  repeatDays: "",
   members: [{ wallet: "", quota: "" }],
 };
 
@@ -104,34 +104,26 @@ export function CreateGroupForm({
         />
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-medium text-foreground/70">
-          If someone pays more than their quota
-        </legend>
-        <div
-          className="flex flex-wrap gap-4 text-sm"
-          data-testid={TID.createGroupSurplusMode}
-        >
-          {(
-            [
-              ["refund", "Refund it after the payment"],
-              ["credit", "Keep it as credit for next period"],
-            ] as const
-          ).map(([value, label]) => (
-            <label key={value} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="surplus"
-                value={value}
-                checked={form.surplusMode === value}
-                onChange={() => set("surplusMode", value)}
-                className="accent-sun"
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div
+        className="flex flex-col gap-2"
+        data-testid={TID.createGroupSurplusMode}
+      >
+        <Field
+          id="group-repeat"
+          label="Repeats every (days)"
+          inputMode="numeric"
+          placeholder="Leave empty for a one-time payment"
+          data-testid={TID.createGroupRepeatDays}
+          value={form.repeatDays}
+          onChange={(e) => set("repeatDays", e.target.value)}
+          error={errors.repeatDays}
+          hint={
+            form.repeatDays.trim() && form.repeatDays.trim() !== "0"
+              ? "Repeating group: whatever someone pays over their quota stays as credit for the next period."
+              : "One-time group: whatever someone pays over their quota is refunded after the payment."
+          }
+        />
+      </div>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-medium text-foreground/70">

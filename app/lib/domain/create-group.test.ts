@@ -11,7 +11,7 @@ const depto3B: CreateGroupInput = {
   recipient: propietario.address,
   dueInMinutes: "2",
   graceDays: "3",
-  surplusMode: "refund",
+  repeatDays: "",
   members: [
     { wallet: lucia.address, quota: "100" },
     { wallet: martin.address, quota: "100" },
@@ -43,13 +43,22 @@ describe("create SolarSplit group", () => {
     });
   });
 
-  it("keeps surplus as credit when chosen", () => {
+  it("repeating groups roll every N days and keep surplus as credit", () => {
     const result = buildCreateGroupParams(
-      { ...depto3B, surplusMode: "credit" },
+      { ...depto3B, repeatDays: "30" },
       { id: 1n, now: NOW }
     );
+    expect(result.ok && result.params.periodo).toBe(30n * 86_400n);
     expect(result.ok && result.params.modoExcedente).toBe(
       ModoExcedente.SaldoFavor
+    );
+  });
+
+  it("one-time groups refund surplus (the program rejects other combinations)", () => {
+    const result = buildCreateGroupParams(depto3B, { id: 1n, now: NOW });
+    expect(result.ok && result.params.periodo).toBe(0n);
+    expect(result.ok && result.params.modoExcedente).toBe(
+      ModoExcedente.Reintegrar
     );
   });
 
@@ -60,7 +69,7 @@ describe("create SolarSplit group", () => {
         recipient: "not-an-address",
         dueInMinutes: "0",
         graceDays: "-1",
-        surplusMode: "refund",
+        repeatDays: "x",
         members: [
           { wallet: lucia.address, quota: "abc" },
           { wallet: lucia.address, quota: "10" },
@@ -75,6 +84,7 @@ describe("create SolarSplit group", () => {
         recipient: "Enter a valid Solana address.",
         dueInMinutes: "Due date must be in the future.",
         graceDays: "Grace days must be a whole number from 0.",
+        repeatDays: "Repeat must be a whole number of days.",
         "members.0.quota": "Enter an amount in USDC.",
         "members.1.wallet": "This wallet is already a member.",
       },

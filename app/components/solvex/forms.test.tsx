@@ -86,6 +86,28 @@ describe("CreateGroupForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("sets a repeating period from the repeat field", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <CreateGroupForm
+        onSubmit={onSubmit}
+        now={() => 0n}
+        nextId={() => 1n}
+        defaults={{
+          name: "Depto 3B",
+          recipient: propietario.address,
+          dueInMinutes: "2",
+          graceDays: "3",
+          repeatDays: "",
+          members: [{ wallet: lucia.address, quota: "100" }],
+        }}
+      />
+    );
+    await userEvent.type(screen.getByTestId(TID.createGroupRepeatDays), "30");
+    await userEvent.click(screen.getByTestId(TID.createGroupSubmit));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ periodo: 2_592_000n });
+  });
+
   it("stops adding members at 10", async () => {
     render(
       <CreateGroupForm onSubmit={vi.fn()} now={() => 0n} nextId={() => 1n} />
