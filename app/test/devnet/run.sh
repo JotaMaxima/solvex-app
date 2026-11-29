@@ -22,4 +22,4 @@ export SOLVEX_FUNDER_KEYPAIR="${SOLVEX_FUNDER_KEYPAIR:-$HOME/.config/solana/id.j
 [ -f "$SOLVEX_FUNDER_KEYPAIR" ] || { echo "Funder keypair not found: $SOLVEX_FUNDER_KEYPAIR" >&2; exit 1; }
 
 cd "$ROOT"
-npx vitest run app/lib/solvex/kit-client.integration.test.ts --testTimeout 180000 --hookTimeout 180000
+npx vitest run ${SOLVEX_TEST_FILE:-app/lib/solvex/kit-client.integration.test.ts} --testTimeout 180000 --hookTimeout 180000 "$@"

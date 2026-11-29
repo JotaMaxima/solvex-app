@@ -5,7 +5,15 @@
 import { readFileSync } from "node:fs";
 import {
   AccountRole,
+  appendTransactionMessageInstructions,
   createKeyPairSignerFromBytes,
+  createTransactionMessage,
+  getBase64EncodedWireTransaction,
+  getSignatureFromTransaction,
+  pipe,
+  setTransactionMessageFeePayerSigner,
+  setTransactionMessageLifetimeUsingBlockhash,
+  signTransactionMessageWithSigners,
   createSolanaRpc,
   generateKeyPairSigner,
   getAddressEncoder,
@@ -17,7 +25,7 @@ import {
   type Rpc,
   type SolanaRpcApi,
 } from "@solana/kit";
-import { createClient, createLocalClient } from "@solana/kit-client-rpc";
+import { createLocalClient } from "@solana/kit-client-rpc";
 import { createKitSolvexClient } from "../../lib/solvex/kit-client";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
@@ -66,13 +74,55 @@ export type Wallet = {
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function makeSend(url: string, payer: KeyPairSigner) {
-  // Same planner/executor as `createClient` in app/lib/solvex/provider.tsx; the local
-  // variant also maps the RPC port to the validator WebSocket port (rpc + 1).
-  const txClient = isLocal(url)
-    ? createLocalClient({ url, payer })
-    : createClient({ url, payer });
-  return async (instructions: Instruction[]) =>
-    (await (await txClient).sendTransaction(instructions)).context.signature;
+  // Local validator: same planner/executor as the app (`createClient` in
+  // app/lib/solvex/provider.tsx), with the WebSocket on rpc port + 1.
+  if (isLocal(url)) {
+    const txClient = createLocalClient({ url, payer });
+    return async (instructions: Instruction[]) =>
+      (await (await txClient).sendTransaction(instructions)).context.signature;
+  }
+  // Remote (devnet): send with preflight and confirm by polling over HTTP. Under
+  // Node 26 the WebSocket confirmations of `createClient` against a remote RPC
+  // blocked the event loop and grew memory until the process was killed.
+  return sendAndPoll(createSolanaRpc(url), payer);
+}
+
+function sendAndPoll(rpc: Rpc<SolanaRpcApi>, payer: KeyPairSigner) {
+  return async (instructions: Instruction[]) => {
+    const { value: blockhash } = await rpc
+      .getLatestBlockhash({ commitment: "confirmed" })
+      .send();
+    const message = pipe(
+      createTransactionMessage({ version: 0 }),
+      (m) => setTransactionMessageFeePayerSigner(payer, m),
+      (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
+      (m) => appendTransactionMessageInstructions(instructions, m)
+    );
+    const tx = await signTransactionMessageWithSigners(message);
+    const signature = getSignatureFromTransaction(tx);
+    await rpc
+      .sendTransaction(getBase64EncodedWireTransaction(tx), {
+        encoding: "base64",
+        preflightCommitment: "confirmed",
+      })
+      .send();
+    for (let i = 0; i < 120; i++) {
+      const { value } = await rpc.getSignatureStatuses([signature]).send();
+      const status = value[0];
+      if (status?.err)
+        throw new Error(
+          `Transaction ${signature} failed: ${JSON.stringify(status.err)}`
+        );
+      if (
+        status?.confirmationStatus === "confirmed" ||
+        status?.confirmationStatus === "finalized"
+      ) {
+        return signature;
+      }
+      await sleep(500);
+    }
+    throw new Error(`Transaction ${signature} was not confirmed in time`);
+  };
 }
 
 export async function airdrop(rpc: Rpc<SolanaRpcApi>, to: Address, sol = 5n) {
@@ -284,12 +334,20 @@ export async function balanceOf(
 
 export const nowSeconds = () => BigInt(Math.floor(Date.now() / 1000));
 
-/** Waits until the cluster clock (block time) reaches `unixSeconds`. */
+/**
+ * Waits until the cluster clock (block time) reaches `unixSeconds`.
+ * Uses the `confirmed` slot: remote RPCs (Helius) answer -32004 "Block not available"
+ * for the newest `processed` slot, so that error is retried instead of thrown.
+ */
 export async function waitForChainTime(net: Localnet, unixSeconds: bigint) {
   for (let i = 0; i < 240; i++) {
-    const slot = await net.rpc.getSlot().send();
-    const t = await net.rpc.getBlockTime(slot).send();
-    if (BigInt(t) >= unixSeconds) return;
+    try {
+      const slot = await net.rpc.getSlot({ commitment: "confirmed" }).send();
+      const t = await net.rpc.getBlockTime(slot).send();
+      if (t !== null && BigInt(t) >= unixSeconds) return;
+    } catch {
+      // Block not available yet on this RPC node: try again.
+    }
     await sleep(500);
   }
   throw new Error("Cluster clock did not reach the target time");
