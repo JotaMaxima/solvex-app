@@ -14,7 +14,14 @@ Programmable vaults on Solana. A vault holds USDC and releases it **only when a 
 | Deploy transaction | [`2xttKDTv…`](https://explorer.solana.com/tx/2xttKDTvLxwAgu7gDmLQFPwLcSY3JyLy4egeGsAdAvkzqBcS5koBFo38WrqQLpJ1ev8KuqVpYko9vwRcWEaghe6?cluster=devnet) |
 | Upgrade authority | `Q3hqyc93rDXsSMaKV5f2Z6gSde3cuKrP596WJpuPMHy` |
 | IDL (Program Metadata, seed `idl`) | `7G8Eo4WUsxwXFUxmDWxsdmvLLiJmjXLEUfLqW8B3d8LZ` — `anchor idl fetch EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W --provider.cluster devnet` |
-| Source | `feat/onchain` at `e13db5a`, built with `cargo build-sbf --arch v0` (the default Anchor 1.2 build targets an SBPF version Agave 3.1 rejects) |
+| Source | `feat/onchain` at `6a61cff` (program code identical to `e13db5a`), verifiable build: `solana-verify build anchor --library-name solvex --arch v0` |
+| Verified build | ✅ executable hash `5295c14cb03abcf3908a5d5068e59d5b927d23809c184889b1fb0e31e3992442` matches on-chain; verification upload tx [`5YDJWEZt…`](https://explorer.solana.com/tx/5YDJWEZtDyy238KjnnEjfpCNZRnTPFuN4oWqVyS2Ybzhejz6VpLGs24JhdvdamadsiNBYW7Az7EHE1EBiiZeAZqt?cluster=devnet); upgrade to the verifiable build tx [`4rrbBwQ3…`](https://explorer.solana.com/tx/4rrbBwQ3DUzqR4ajvKUpdv28PDdqrRqqZdAKFqEfTjoMFFHwH2sebc249UdtJ1DpBqtZB8MSXb3zernmnkvAGRZZ?cluster=devnet) |
+
+Re-check it yourself:
+
+```bash
+solana-verify verify-from-repo -u https://api.devnet.solana.com --program-id EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W https://github.com/JotaMaxima/solvex-app --commit-hash 6a61cff58c7276103045d1ea259e5af01b49768e --mount-path anchor --library-name solvex --arch v0
+```
 
 ## Repository
 
