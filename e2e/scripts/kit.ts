@@ -25,7 +25,11 @@ export function conectar(rpcUrl: string, wsUrl = rpcUrl.replace(/^http/, "ws").r
   const rpcSubscriptions = createSolanaRpcSubscriptions(wsUrl);
   const sendAndConfirm = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions });
 
-  async function enviar(feePayer: KeyPairSigner, instrucciones: Instruction[]): Promise<string> {
+  async function enviar(
+    feePayer: KeyPairSigner,
+    instrucciones: Instruction[],
+    opciones: { skipPreflight?: boolean } = {},
+  ): Promise<string> {
     const { value: blockhash } = await rpc.getLatestBlockhash().send();
     const mensaje = pipe(
       createTransactionMessage({ version: 0 }),
@@ -35,8 +39,14 @@ export function conectar(rpcUrl: string, wsUrl = rpcUrl.replace(/^http/, "ws").r
     );
     const tx = await signTransactionMessageWithSigners(mensaje);
     assertIsTransactionWithBlockhashLifetime(tx);
-    await sendAndConfirm(tx, { commitment: "confirmed" });
-    return getSignatureFromTransaction(tx);
+    const signature = getSignatureFromTransaction(tx);
+    try {
+      await sendAndConfirm(tx, { commitment: "confirmed", skipPreflight: opciones.skipPreflight });
+    } catch (error) {
+      // With skipPreflight a rejected transaction still lands on-chain: keep its signature.
+      throw Object.assign(error as Error, { signature });
+    }
+    return signature;
   }
 
   return { rpc, rpcSubscriptions, enviar };

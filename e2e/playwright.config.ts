@@ -1,14 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-const ready = process.env.SOLVEX_TESTIDS === "published";
 
 export default defineConfig({
   testDir: "./tests",
-  timeout: 5 * 60_000,
+  timeout: 2 * 60_000,
   use: { baseURL, trace: "retain-on-failure" },
-  // Start the Next.js app only when the demo spec can actually run.
-  webServer: ready && !process.env.E2E_BASE_URL
-    ? { command: "npm run dev", cwd: "..", url: baseURL, reuseExistingServer: true, timeout: 120_000 }
-    : undefined,
+  // Starts the app on the mock adapter unless E2E_BASE_URL points at a running one.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : { command: "npm run dev", cwd: "..", url: baseURL, reuseExistingServer: true, timeout: 120_000 },
 });
