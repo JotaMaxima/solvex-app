@@ -91,7 +91,7 @@ async function main() {
   const transferencias = [];
   for (const nombre of WALLETS.filter((n) => n !== "autoridad")) {
     const { value } = await net.rpc.getBalance(w[nombre].address).send();
-    const objetivo = SOL / 20n;
+    const objetivo = SOL / 10n;
     if (value < objetivo / 2n) {
       transferencias.push(getTransferSolInstruction({ source: autoridad, destination: w[nombre].address, amount: objetivo - value }));
     }
