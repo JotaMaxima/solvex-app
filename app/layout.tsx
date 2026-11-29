@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { Providers } from "./components/providers";
+import { SmoothScroll } from "./components/landing/smooth-scroll";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,8 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Solana dApp Starter",
-  description: "A minimal Next.js starter powered by @solana/kit",
+  title: "Solvex — programmable vaults on Solana",
+  description:
+    "Money that is released only when a rule is met: SolarSplit, SolarVault and SolarExchange.",
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
@@ -32,6 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${geistMono.variable} antialiased`}>
+        <SmoothScroll />
         <Providers>{children}</Providers>
       </body>
     </html>

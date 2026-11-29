@@ -6,7 +6,22 @@ Programmable vaults on Solana. A vault holds USDC and releases it **only when a 
 - **SolarVault** — savings goal fed automatically by `repartir_cobro`.
 - **SolarExchange** — cross-border payment escrow; an AI agent picks the route, the payee confirms delivery.
 
-Program id (devnet): `EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W`
+## Devnet deployment
+
+| | |
+| --- | --- |
+| Program id | [`EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W`](https://explorer.solana.com/address/EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W?cluster=devnet) |
+| Deploy transaction | [`2xttKDTv…`](https://explorer.solana.com/tx/2xttKDTvLxwAgu7gDmLQFPwLcSY3JyLy4egeGsAdAvkzqBcS5koBFo38WrqQLpJ1ev8KuqVpYko9vwRcWEaghe6?cluster=devnet) |
+| Upgrade authority | `Q3hqyc93rDXsSMaKV5f2Z6gSde3cuKrP596WJpuPMHy` |
+| IDL (Program Metadata, seed `idl`) | `7G8Eo4WUsxwXFUxmDWxsdmvLLiJmjXLEUfLqW8B3d8LZ` — `anchor idl fetch EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W --provider.cluster devnet` |
+| Source | `feat/onchain` at `6a61cff` (program code identical to `e13db5a`), verifiable build: `solana-verify build anchor --library-name solvex --arch v0` |
+| Verified build | ✅ executable hash `5295c14cb03abcf3908a5d5068e59d5b927d23809c184889b1fb0e31e3992442` matches on-chain; verification upload tx [`5YDJWEZt…`](https://explorer.solana.com/tx/5YDJWEZtDyy238KjnnEjfpCNZRnTPFuN4oWqVyS2Ybzhejz6VpLGs24JhdvdamadsiNBYW7Az7EHE1EBiiZeAZqt?cluster=devnet); upgrade to the verifiable build tx [`4rrbBwQ3…`](https://explorer.solana.com/tx/4rrbBwQ3DUzqR4ajvKUpdv28PDdqrRqqZdAKFqEfTjoMFFHwH2sebc249UdtJ1DpBqtZB8MSXb3zernmnkvAGRZZ?cluster=devnet) |
+
+Re-check it yourself:
+
+```bash
+solana-verify verify-from-repo -u https://api.devnet.solana.com --program-id EWkGDpqcRYvbDvJJCofHND2UfEdfX5JkyGjvkjgMWR8W https://github.com/JotaMaxima/solvex-app --commit-hash 6a61cff58c7276103045d1ea259e5af01b49768e --mount-path anchor --library-name solvex --arch v0
+```
 
 ## Repository
 
@@ -36,17 +51,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for owners, branches and the IDL rule.
 
 ## Rent
 
-Sizes are measured by `account_sizes_are_known` in `anchor/programs/solvex/tests/contract_smoke.rs`
-(8-byte discriminator included). Rent is `Rent::minimum_balance(size)` and is returned in full on close.
+Sizes and rent are measured by `measures_every_account_size_and_rent` in
+`anchor/programs/solvex/tests/rent.rs` (run `cargo test --test rent -- --nocapture` from `anchor/`).
+Sizes include the 8-byte Anchor discriminator. Rent is `minimum_balance_for_rent_exemption(size)` as
+computed by LiteSVM's default `Rent`, and it is returned in full when the account is closed. The
+cluster's own rent parameters are authoritative on devnet/mainnet, so re-run the test after a
+LiteSVM/Solana upgrade.
 
 | Account | Size | Rent (lamports) | Paid by | Closed by, refunded to |
 | --- | --- | --- | --- | --- |
 | `Boveda` (10 members) | 883 B | 5,135,880 (~0.0051 SOL) | creator | `cerrar_boveda`, creator |
-| Vault USDC ATA | 165 B | 2,039,280 (~0.0020 SOL) | creator | `cerrar_boveda`, creator |
-| `Politica` | 213 B | 1,732,280 (~0.0017 SOL) | creator | `cerrar_boveda`, creator |
+| Vault USDC ATA | 165 B | 1,488,440 (~0.0015 SOL) | creator | `cerrar_boveda`, creator |
+| `Politica` (4 destinations) | 213 B | 1,732,280 (~0.0017 SOL) | creator | `cerrar_boveda`, creator |
 | `ReglaReparto` (4 destinations) | 213 B | 1,732,280 (~0.0017 SOL) | rule owner | `cerrar_regla`, owner |
 | `Acuerdo` | 255 B | 1,945,640 (~0.0019 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
-| Escrow USDC ATA | 165 B | 2,039,280 (~0.0020 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
+| Escrow USDC ATA | 165 B | 1,488,440 (~0.0015 SOL) | payer | `confirmar_entrega` / `reembolsar_acuerdo`, payer |
 
 ## Quick start
 
