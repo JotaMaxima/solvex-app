@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "lint": "eslint . && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "chat": "vite-node src/cli.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@solana/kit": "^6.3.0"
   },
   "devDependencies": {
@@ -15,6 +17,7 @@
     "eslint": "^9",
     "typescript": "^5",
     "typescript-eslint": "^8",
+    "vite-node": "^3.2.4",
     "vitest": "^3"
   }
 }

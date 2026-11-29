@@ -8,6 +8,22 @@
       "sessions": 1,
       "memories": 2,
       "prompts": 0
+    },
+    {
+      "id": "d6f57d4d",
+      "created_by": "max",
+      "created_at": "2026-11-28T22:06:46.898757152Z",
+      "sessions": 1,
+      "memories": 5,
+      "prompts": 0
+    },
+    {
+      "id": "2fe3f5a9",
+      "created_by": "max",
+      "created_at": "2026-11-28T22:11:47.303805467Z",
+      "sessions": 1,
+      "memories": 1,
+      "prompts": 0
     }
   ]
 }
