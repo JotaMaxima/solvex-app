@@ -48,7 +48,12 @@ async function codigoOnchain(signature: string): Promise<number | null> {
 }
 
 async function main() {
-  const seed = JSON.parse(await readFile(join(seedDir, `${cluster(rpcUrl)}.json`), "utf8")) as { mints: { USDC: Address } };
+  const seedPath = join(seedDir, `${cluster(rpcUrl)}.json`);
+  const seedRaw = await readFile(seedPath, "utf8").catch(() => {
+    console.error(`No seed for ${cluster(rpcUrl)} (${seedPath}). Run \`npm run seed --prefix e2e\` with the same SOLANA_RPC_URL first.`);
+    process.exit(2);
+  });
+  const seed = JSON.parse(seedRaw) as { mints: { USDC: Address } };
   const mint = seed.mints.USDC;
   const w = Object.fromEntries(
     await Promise.all(
